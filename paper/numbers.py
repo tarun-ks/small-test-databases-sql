@@ -40,7 +40,8 @@ for f in ['all', 'all_agg', 'all_nonagg', 'bird', 'bird_agg', 'bird_nonagg', 'bi
         out.append(f"- {s} (n {b['n']}, scored {b['n_scored']} in {b['queries_scored']} queries): " + '; '.join(f"{k} {ci(b[k])}" for k in ['separate', 'naive_B1', 'naive_B2', 'smart_B2', 'random25_B1', 'random25_B2']))
     if 'extra_baselines_all_wrong' in d:
         e = d['extra_baselines_all_wrong']
-        out.append('- extra baselines (all wrong): ' + '; '.join(f"{k} {ci(v)}" for k, v in e.items() if k != 'naive_B1_rows') + f"; naive B1 rows {e['naive_B1_rows']}")
+        out.append('- extra baselines (all wrong): ' + '; '.join(f"{k} {ci(v)}" for k, v in e.items() if isinstance(v, list)) + f"; naive B1 rows {e['naive_B1_rows']}"
+                   + (f"; second database rows {e['second_db_rows_total']}" if 'second_db_rows_total' in e else ''))
     m = d['real_witness_merge_B1']; out.append(f"- real-witness merge B1: hidden {m['hidden']} of {m['of']} ({pc(m['hidden']/m['of'])}) in {m['queries']} queries")
     out.append('')
 # revised BIRD gold: paired point rates on items present in both runs
@@ -100,8 +101,30 @@ for f in ('raw_realerr_all.json', 'raw_realerr_bird.json'):
                f"random B2 - naive B2 {boot_rate(pair(lambda r: fx(r, 'random25_B2'), lambda r: fx(r, 'naive_B2')), 14)}; "
                f"random B2 - separate {boot_rate(pair(lambda r: fx(r, 'random25_B2'), lambda r: fx(r, 'separate')), 15)}; "
                f"mixed - matched random pair {boot_rate(pair(mixed, lambda r: set(r['fixtures'].get('random25_plus_matched_B2', r['fixtures']['random25_B1']))), 16)}; "
-               f"random B2 - unselected random B2 {boot_rate(pair(lambda r: fx(r, 'random25_B2'), lambda r: fx(r, 'random25_unselected_B2')), 17)}")
+               f"random B2 - unselected random B2 {boot_rate(pair(lambda r: fx(r, 'random25_B2'), lambda r: fx(r, 'random25_unselected_B2')), 17)}; "
+               f"mixed - exact-size random pair {boot_rate(pair(mixed, lambda r: set(r['fixtures'].get('random25_plus_exact_B2', r['fixtures']['random25_B1']))), 18)}; "
+               f"separate - unselected random B2 {boot_rate(pair(lambda r: fx(r, 'separate'), lambda r: fx(r, 'random25_unselected_B2')), 19)}")
+    sz = [r for r in g if 'exact_rows' in r]
+    out.append(f"  second database rows, total over {len(sz)} queries: merged {sum(r['naive_B1_rows'] for r in sz)}, "
+               f"matched (at most as many) {sum(r['matched_rows'] for r in sz)}, exact {sum(r['exact_rows'] for r in sz)} "
+               f"({sum(1 for r in sz if r['exact_rows'] < r['naive_B1_rows'])} queries short of the merged size); "
+               f"first random database {sum(r['random25_B1_rows'] for r in sz)}")
 out.append('')
+# seed check: the real-error study with another seed, same summaries
+seedf = sorted(R.glob('raw_realerr_*_seed*.json'))
+if seedf:
+    out.append('## Real errors: seed check (points)')
+    for f in [R / 'raw_realerr_all.json', R / 'raw_realerr_bird.json'] + seedf:
+        g = [r for r in json.loads(f.read_text())['results'] if 'error' not in r and r.get('wrong_idx') and 'separate' in r.get('fixtures', {})]
+        fx = lambda r, k: set(r['fixtures'].get(k, []))
+        mixed = lambda r: fx(r, 'naive_B1') | fx(r, 'random25_B1')
+        pair = lambda a, b: [(len(a(r)), len(b(r)), len(r['wrong_idx'])) for r in g]
+        z = lambda r: set()
+        out.append(f"- {f.name}: {len(g)} queries, {sum(len(r['wrong_idx']) for r in g)} wrong; "
+                   f"separate {boot_rate(pair(lambda r: fx(r, 'separate'), z), 21)}%; random B2 {boot_rate(pair(lambda r: fx(r, 'random25_B2'), z), 22)}%; "
+                   f"mixed {boot_rate(pair(mixed, z), 23)}%; mixed - random B2 {boot_rate(pair(mixed, lambda r: fx(r, 'random25_B2')), 24)}; "
+                   f"mixed - exact-size random pair {boot_rate(pair(mixed, lambda r: fx(r, 'random25_plus_exact_B2')), 25)}")
+    out.append('')
 # mutant study: hidden counts and denominators, merged fixture size, causes by operator
 out.append('## Mutants: hidden counts, merged size, causes')
 for name, fs in (('Spider dev', ['raw.json', 'raw_nested.json']), ('Spider train', ['raw_train.json', 'raw_nested_train.json']), ('BIRD', ['raw_bird.json', 'raw_bird_nested.json'])):

@@ -3,6 +3,8 @@
 For each gold query, take the predictions of five published systems
 (DAIL-SQL+GPT-4, Graphix-T5, DIN-SQL, GPT-4 few-shot, GPT-4 zero-shot).
 
+  Text:      predictions are pooled and compared with gold as text, ignoring case and
+             spacing outside string literals (literals must match exactly).
   Truth:     a prediction is WRONG if some generated database (using constants from
              gold and prediction) separates it from gold; ERROR if it fails in SQLite.
   Transfer:  build fixtures from gold + mutants only (no knowledge of predictions):
@@ -12,15 +14,16 @@ For each gold query, take the predictions of five published systems
              into one database and count hidden predictions.
 
 Run:  python -B real_errors.py   -> results/raw_realerr_all.json
+      python -B real_errors.py --seed N   -> results/raw_realerr_all_seedN.json (seed check)
 """
-import csv, json, random, re, pathlib, time, itertools, collections
+import csv, json, os, random, re, sys, pathlib, time, itertools, collections
 from multiprocessing import Pool
 import mutate, merge_study
 from merge_study import Gen, run_all, rekey_merge, nrows, topo
 
 HERE = pathlib.Path(__file__).resolve().parent
 D = HERE / 'data'
-SEED = 20261226
+SEED = int(os.environ.get('REALERR_SEED', 20261226))   # --seed sets this for worker processes too
 SYSTEMS = ['dail_gpt4', 'graphix', 'din_sql', 'gpt4_few', 'gpt4_zero']
 
 
@@ -32,6 +35,20 @@ def load_preds():
     for s in ('din_sql', 'gpt4_few', 'gpt4_zero'):
         out[s] = [r['PREDICTED SQL'] for r in csv.DictReader(open(D / 'preds' / f'{s}.csv'))]
     return out
+
+
+LITERAL = re.compile(r"'(?:[^']|'')*'")
+
+
+def norm(sql):
+    """Key for comparing SQL text: case and spacing are ignored outside string literals,
+    and kept exactly inside them."""
+    out, pos = [], 0
+    for m in LITERAL.finditer(sql):
+        out += [' '.join(sql[pos:m.start()].lower().split()), m.group(0)]
+        pos = m.end()
+    out.append(' '.join(sql[pos:].lower().split()))
+    return ' '.join(x for x in out if x)
 
 
 def clean(sql, schema=None):
@@ -83,8 +100,8 @@ def process(job):
     plist, owners = [], {}
     for s, p in preds.items():
         c = clean(p, schema)
-        key = ' '.join(c.lower().split())
-        if key == ' '.join(gold.lower().split()):
+        key = norm(c)
+        if key == norm(gold):
             owners.setdefault('__gold__', []).append(s); continue
         if key not in owners:
             owners[key] = []; plist.append(c)
@@ -148,7 +165,7 @@ def process(job):
         else:
             status[i] = 'possibly_correct'
     wrong = [i for i in pidx if status[i] == 'wrong']
-    out['preds'] = [{'sql': plist[i - 1], 'systems': owners[' '.join(plist[i - 1].lower().split())], 'status': status[i],
+    out['preds'] = [{'sql': plist[i - 1], 'systems': owners[norm(plist[i - 1])], 'status': status[i],
                      'witness_rows': nrows(pwit[i]) if i in pwit else None, 'wrong_without_nulls': nonnull.get(i)} for i in pidx]
     if not wrong:
         return out
@@ -217,8 +234,10 @@ def process(job):
     # matched budget: next to the random database, a second random database with as many rows
     # as the one-database naive merge, picked greedily for mutants (compare with mixed)
     if wl:
-        M = nrows(rekey_merge(wl, gfix, [0])[0])      # own counter, so later merges are unchanged
+        merged1 = rekey_merge(wl, gfix, [0])[0]       # own counter, so later merges are unchanged
+        M = nrows(merged1)
         out['naive_B1_rows'] = M
+        out['random25_B1_rows'] = nrows(first_pick)
         if M:
             pool_m = []
             for _ in range(2000):
@@ -226,6 +245,18 @@ def process(job):
                 pool_m.append((rows, kills(schema, all_tables, rows, sqls, midx)[0]))
             second = max(pool_m, key=lambda x: len(x[1] - first_kills))[0]
             fx['random25_plus_matched_B2'] = caught([first_pick, second])
+            out['matched_rows'] = nrows(second)       # M is an upper bound; this is the realized size
+            # exact match: random databases with the same number of rows in each table as the
+            # merged database; keep those that reach all M rows, and pick greedily as above
+            sizes = {t: len(v) for t, v in merged1.items()}
+            pool_e = []
+            for _ in range(2000):
+                rows = gfix.make({t: sizes.get(t, 0) for t in gfix.order})
+                pool_e.append((rows, kills(schema, all_tables, rows, sqls, midx)[0]))
+            full = [x for x in pool_e if nrows(x[0]) == M] or pool_e
+            second_e = max(full, key=lambda x: (len(x[1] - first_kills), nrows(x[0])))[0]
+            fx['random25_plus_exact_B2'] = caught([first_pick, second_e])
+            out['exact_rows'] = nrows(second_e)
     out['fixtures'] = {k: sorted(v) for k, v in fx.items()}
     out['wrong_idx'] = wrong
     out['mutants_witnessed'] = len(wl)
@@ -250,7 +281,7 @@ def select_all(preds):
             reasons['parse error'] += 1; continue
         if any(isinstance(n, merge_study.exp.Limit) for n in t.walk()) or t.args.get('limit'):
             reasons['limit'] += 1; continue
-        key = (db, ' '.join(t.sql(dialect='sqlite').lower().split()))
+        key = (db, norm(t.sql(dialect='sqlite')))
         if key not in groups:
             groups[key] = {'qid': k + 1, 'db': db, 'schema': schemas[db], 'gold': g, 'preds': {}}
         else:
@@ -262,6 +293,10 @@ def select_all(preds):
 
 
 def main():
+    global SEED
+    if '--seed' in sys.argv:                      # seed check: workers read the environment
+        os.environ['REALERR_SEED'] = sys.argv[sys.argv.index('--seed') + 1]
+        SEED = int(os.environ['REALERR_SEED'])
     preds = load_preds()
     groups, reasons = select_all(preds)
     print(reasons)
@@ -269,7 +304,8 @@ def main():
     t0 = time.time()
     with Pool() as p:
         res = p.map(process, jobs, chunksize=1)
-    (HERE / 'results' / 'raw_realerr_all.json').write_text(json.dumps({'results': res, 'seconds': time.time() - t0, 'seed': SEED}, indent=0, default=str))
+    name = 'raw_realerr_all.json' if '--seed' not in sys.argv else f'raw_realerr_all_seed{SEED}.json'
+    (HERE / 'results' / name).write_text(json.dumps({'results': res, 'seconds': time.time() - t0, 'seed': SEED}, indent=0, default=str))
     print(f'{len(res)} queries in {time.time() - t0:.0f}s')
 
 

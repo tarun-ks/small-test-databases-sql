@@ -77,6 +77,13 @@ blk = {k: ci(g, lambda r: sum(1 for i in r['wrong_idx'] if i in fxs(r, k)), lamb
 blk['mixed_naive_B1_plus_random25_B1'] = ci(g, lambda r: len(set(r['wrong_idx']) & (fxs(r, 'naive_B1') | fxs(r, 'random25_B1'))), lambda r: len(r['wrong_idx']))
 rows_m = sorted(r['naive_B1_rows'] for r in g if 'naive_B1_rows' in r)
 blk['naive_B1_rows'] = {'median': rows_m[len(rows_m) // 2], 'p90': rows_m[int(.9 * len(rows_m))]} if rows_m else None
+# a second random database with exactly the merged database's rows per table
+blk['random25_plus_exact_B2'] = ci(g, lambda r: sum(1 for i in r['wrong_idx'] if i in fxs(r, 'random25_plus_exact_B2')), lambda r: len(r['wrong_idx']))
+# realized sizes of the second database: merged, matched (upper bound M) and exact
+sz = [r for r in g if 'exact_rows' in r]
+blk['second_db_rows_total'] = {'merged': sum(r['naive_B1_rows'] for r in sz), 'matched': sum(r['matched_rows'] for r in sz),
+                               'exact': sum(r['exact_rows'] for r in sz), 'queries': len(sz),
+                               'exact_short': sum(1 for r in sz if r['exact_rows'] < r['naive_B1_rows'])}
 out['extra_baselines_all_wrong'] = blk
 m = [r for r in qw if 'real_merge_B1_hidden' in r]
 out['real_witness_merge_B1'] = {'queries': len(m), 'hidden': sum(r['real_merge_B1_hidden'] for r in m),

@@ -9,6 +9,8 @@ STRFTIME, CAST or SUBSTR of that column.
 Run:  python -B bird_study.py              -> results/raw_bird.json, raw_bird_nested.json,
                                               raw_s1_bird.json, raw_realerr_bird.json
       python -B bird_study.py --gold2025   -> the same files with "bird25" in the name
+      python -B bird_study.py --seed N     -> results/raw_realerr_bird_seedN.json (real errors
+                                              only, with another seed, as a check)
 
 --gold2025 uses the revised BIRD dev release (dev_20251106.json) as gold. The mutant
 and tiny-database studies use every revised gold query. The real-error study keeps
@@ -17,7 +19,10 @@ questions; for those, the revised SQL is the gold.
 """
 import os
 os.environ['BIRD_MODE'] = '1'          # inherited by worker processes
-import sys, json, time, pathlib, collections
+import sys
+if '--seed' in sys.argv:               # read by real_errors in every worker process
+    os.environ['REALERR_SEED'] = sys.argv[sys.argv.index('--seed') + 1]
+import json, time, pathlib, collections
 from multiprocessing import Pool
 import mutate, merge_study, tiny_db_study, real_errors
 
@@ -92,6 +97,13 @@ def main():
     flat, r1 = select(dev, schemas, False)
     nested, r2 = select(dev, schemas, True)
     real, r3 = select_real(dev, schemas, preds)
+    if '--seed' in sys.argv:
+        with Pool() as p:
+            re_ = p.map(real_errors.process, [(330000 + i, q, g, ps) for i, (q, g, ps) in enumerate(real)], chunksize=1)
+        (OUT / f'raw_realerr_bird_seed{real_errors.SEED}.json').write_text(json.dumps(
+            {'selection': r3, 'results': re_, 'config': {'note': 'BIRD dev (original gold), BIRD mode, seed check', 'seed': real_errors.SEED}}, default=str, indent=0))
+        print(f'real errors, seed {real_errors.SEED}: {len(re_)} queries in {time.time() - t0:.0f}s')
+        return
     print('flat', len(flat), r1, '\nnested', len(nested), r2, '\nreal', len(real), r3, flush=True)
     with Pool() as p:
         m1 = p.map(merge_study.process, [(300000 + i, q) for i, q in enumerate(flat)], chunksize=1)

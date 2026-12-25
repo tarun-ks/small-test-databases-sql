@@ -9,10 +9,12 @@ $PY -B merge_study.py                   # Spider dev, flat queries         (15 s
 $PY -B merge_study.py --train           # Spider train, flat queries       (1 min)
 $PY -B tiny_db_study.py                 # Spider dev: one tiny database and nested queries (15 s)
 $PY -B tiny_db_study.py --train         # Spider train: the same (1 min)
-$PY -B real_errors.py                   # Spider dev: real errors of five prediction sets (30 s)
-$PY -B bird_study.py                    # BIRD dev: all three studies (6 min)
-$PY -B bird_study.py --gold2025         # BIRD dev with the revised 2025 gold (10 min)
+$PY -B real_errors.py                   # Spider dev: real errors of five prediction sets (1 min)
+$PY -B bird_study.py                    # BIRD dev: all three studies (8 min)
+$PY -B bird_study.py --gold2025         # BIRD dev with the revised 2025 gold (12 min)
 $PY -B merge_study.py --seed 7771       # Spider dev again with a second seed (15 s)
+$PY -B real_errors.py --seed 7771       # Spider real errors with a second seed (1 min)
+$PY -B bird_study.py --seed 7771        # BIRD real errors with a second seed (5 min)
 
 $PY -B summarize_mutants.py
 for f in all bird bird25; do

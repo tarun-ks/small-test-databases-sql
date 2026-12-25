@@ -216,11 +216,12 @@ write('fig_tiny', body)
 # ---------------------------------------------------------------- real errors (RQ5)
 fx = [('separate', 'Separate witnesses'), ('naive_B1', 'Naive merge, $B=1$'), ('naive_B2', 'Naive merge, $B=2$'),
       ('smart_B2', 'Smart placement, $B=2$'), ('random25_B1', 'Random, $B=1$'), ('random25_B2', 'Random, $B=2$'),
-      ('mixed_naive_B1_plus_random25_B1', 'Mixed: merge + random')]
-x_lo, sx = 50, 0.15
+      ('random25_unselected_B2', 'Unselected random, $B=2$'), ('mixed_naive_B1_plus_random25_B1', 'Mixed: merge + random'),
+      ('random25_plus_exact_B2', 'Random pair, exact size')]
+x_lo, sx = 40, 0.125
 W = (95 - x_lo) * sx
 body = []
-for v in range(50, 96, 10):
+for v in range(40, 96, 10):
     body.append(f'\\draw[gridc] ({(v - x_lo) * sx:.3f},0.3) -- ({(v - x_lo) * sx:.3f},-{0.42 * len(fx):.3f});')
     body.append(f'\\node[lab,above] at ({(v - x_lo) * sx:.3f},0.36) {{{v}\\%}};')
 for i, (k, label) in enumerate(fx):

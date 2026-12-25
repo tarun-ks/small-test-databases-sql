@@ -8,7 +8,7 @@ First, when several small test databases are merged into one, how often does a
 database that caught a bug on its own stop catching it? Second, how many real
 text-to-SQL errors do small, targeted databases miss compared with random ones?
 
-Everything reruns on a laptop in about 20 minutes. No database server is needed:
+Everything reruns on a laptop in about 30 minutes. No database server is needed:
 all queries run on SQLite through Python's built-in `sqlite3` module.
 
 ## Contents
@@ -51,7 +51,7 @@ We used Python 3.15.2, SQLite 3.54.1 and sqlglot 30.41.0 on macOS.
 This overwrites the files in `results/` and `paper/`. All runs use fixed seeds.
 A rerun from a clean copy with the versions above gave the same results in every file;
 only the recorded run times (`seconds`) differ. The script uses all
-CPU cores. On an 18-core laptop the two BIRD runs take about 6 and 10 minutes,
+CPU cores. On an 18-core laptop the BIRD runs take about 8, 12 and 5 minutes,
 and every other step takes about a minute or less.
 
 To run one step, call its script directly, for example `python -B merge_study.py --train`.
@@ -69,7 +69,7 @@ The first lines of each script list its options and output files.
 | Figure 8 (one tiny database) | `raw_s1*.json`, `scaled_summary.json` | `paper/figures.py` |
 | Figure 9 and Table 2 (real errors) | `raw_realerr_all.json`, `raw_realerr_bird.json`, `realerr_summary_*.json` | `paper/figures.py`, `paper/numbers.py` |
 | BIRD 2025 gold check (Section 7) | files with `bird25` in the name | `paper/numbers.py` |
-| Second seed (Section 7) | `raw_seed7771.json` | `merge_study.py --seed 7771` |
+| Second seed (Section 7) | `raw_seed7771.json`, `raw_realerr_all_seed7771.json`, `raw_realerr_bird_seed7771.json` | `merge_study.py`, `real_errors.py` and `bird_study.py` with `--seed 7771`; `paper/numbers.py` |
 
 All numbers in the text, with their 95% intervals, are in `paper/numbers.md`.
 
@@ -85,7 +85,7 @@ All numbers in the text, with their 95% intervals, are in `paper/numbers.md`.
 | `rand_N*_B*_killed` | Unselected random: the first B databases of the same pool, chosen without looking at mutants. |
 | `m2_N{10,25,50}_B*_killed` | Random greedy: the B best of 2,000 random databases with at most N rows. Number of mutants caught. |
 | `m2_N*`, `cao_N*`, `rand_N*` in `raw_s1*.json` | One database of at most N rows: random greedy (`m2`), the cancellation-aware optimiser (`cao`) and the unselected first database of the pool (`rand`). |
-| `fixtures` in `raw_realerr_*.json` | For each fixture, the wrong predictions it catches. `random25_unselected_B*` takes the first B pool databases. `random25_plus_matched_B2` adds to the best random database the random database, out of 2,000 with at most as many rows as the one-database naive merge (`naive_B1_rows`), that catches the most remaining mutants. |
+| `fixtures` in `raw_realerr_*.json` | For each fixture, the wrong predictions it catches. `random25_unselected_B*` takes the first B pool databases. `random25_plus_matched_B2` adds to the best random database the random database, out of 2,000 with at most as many rows as the one-database naive merge (`naive_B1_rows`), that catches the most remaining mutants; its realized size is `matched_rows`. `random25_plus_exact_B2` does the same with random databases that have exactly as many rows in each table as the merged database (`exact_rows`). The mixed fixture in the paper is `naive_B1` together with `random25_B1`. |
 | `per_mut` | One record per mutant: operator, witness size, and the outcome of each fixture. |
 | `grouped_or_nonscalar`, `nonadditive_interaction`, `additive_cancellation` | The three causes of hiding: multi-value output (the answer is not a single number), non-additive interaction, and additive cancellation. |
 | `n_killable`, `n_witnessed` | Mutants that some generated database separates, and those with a witness of at most 6 rows per table. |

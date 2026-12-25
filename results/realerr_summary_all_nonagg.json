@@ -1,197 +1,209 @@
 {
  "queries": 240,
  "prediction_status": {
-  "possibly_correct": 351,
-  "wrong": 430,
+  "possibly_correct": 356,
+  "wrong": 441,
   "error": 52
  },
  "per_system": {
   "dail_gpt4": {
-   "same_text_as_gold": 154,
+   "same_text_as_gold": 151,
    "possibly_correct": 173,
-   "wrong": 108,
+   "wrong": 111,
    "error": 10
   },
   "graphix": {
-   "same_text_as_gold": 184,
-   "possibly_correct": 142,
-   "wrong": 113,
+   "same_text_as_gold": 171,
+   "possibly_correct": 149,
+   "wrong": 119,
    "error": 6
   },
   "din_sql": {
-   "same_text_as_gold": 192,
+   "same_text_as_gold": 190,
    "possibly_correct": 131,
-   "wrong": 121,
+   "wrong": 123,
    "error": 1
   },
   "gpt4_few": {
-   "same_text_as_gold": 175,
+   "same_text_as_gold": 172,
    "possibly_correct": 112,
-   "wrong": 129,
+   "wrong": 132,
    "error": 29
   },
   "gpt4_zero": {
-   "same_text_as_gold": 135,
-   "wrong": 161,
-   "possibly_correct": 142,
+   "same_text_as_gold": 132,
+   "wrong": 163,
+   "possibly_correct": 143,
    "error": 7
   }
  },
- "wrong_distinct": 430,
+ "wrong_distinct": 441,
  "wrong_witness_rows": {
   "median": 2,
   "p90": 4,
   "max": 9,
   "hist": {
    "0": 13,
-   "1": 81,
-   "2": 145,
-   "3": 95,
+   "1": 89,
+   "2": 146,
+   "3": 96,
    "4": 63,
    "5": 24,
    "6": 6,
    "7": 1,
    "8": 1,
-   "9": 1
+   "9": 2
   }
  },
- "wrong_without_nulls": 393,
- "queries_with_wrong": 137,
+ "wrong_without_nulls": 404,
+ "queries_with_wrong": 141,
  "queries_without_mutant_witness": 23,
  "fixture_catch_rate_all_wrong": {
   "separate": [
-   0.544,
-   0.456,
-   0.622
+   0.546,
+   0.458,
+   0.629
   ],
   "naive_B1": [
-   0.699,
+   0.7,
    0.617,
-   0.774
+   0.779
   ],
   "naive_B2": [
-   0.705,
-   0.622,
-   0.776
+   0.706,
+   0.623,
+   0.782
   ],
   "smart_B2": [
-   0.702,
-   0.618,
-   0.777
+   0.703,
+   0.619,
+   0.778
   ],
   "random25_B1": [
-   0.664,
-   0.58,
+   0.668,
+   0.584,
    0.746
   ],
   "random25_B2": [
-   0.732,
-   0.649,
-   0.802
+   0.737,
+   0.656,
+   0.808
   ],
-  "n": 430,
-  "n_scored": 366,
-  "queries_scored": 114
+  "n": 441,
+  "n_scored": 377,
+  "queries_scored": 118
  },
  "fixture_catch_rate_wrong_without_nulls": {
   "separate": [
-   0.585,
-   0.5,
-   0.665
+   0.586,
+   0.502,
+   0.667
   ],
   "naive_B1": [
-   0.754,
+   0.753,
    0.669,
-   0.829
+   0.826
   ],
   "naive_B2": [
-   0.76,
-   0.677,
-   0.835
+   0.759,
+   0.674,
+   0.834
   ],
   "smart_B2": [
-   0.757,
+   0.756,
    0.673,
-   0.831
+   0.828
   ],
   "random25_B1": [
-   0.709,
-   0.621,
+   0.713,
+   0.623,
    0.788
   ],
   "random25_B2": [
-   0.783,
-   0.701,
-   0.854
+   0.787,
+   0.707,
+   0.857
   ],
-  "n": 393,
-  "n_scored": 337,
-  "queries_scored": 114
+  "n": 404,
+  "n_scored": 348,
+  "queries_scored": 118
  },
  "fixture_catch_rate_strict": {
   "separate": [
-   0.571,
-   0.479,
-   0.652
+   0.565,
+   0.471,
+   0.647
   ],
   "naive_B1": [
-   0.74,
-   0.651,
-   0.816
+   0.736,
+   0.652,
+   0.817
   ],
   "naive_B2": [
-   0.746,
-   0.655,
+   0.742,
+   0.65,
    0.823
   ],
   "smart_B2": [
-   0.743,
-   0.659,
-   0.823
+   0.739,
+   0.653,
+   0.819
   ],
   "random25_B1": [
    0.702,
-   0.607,
-   0.787
+   0.605,
+   0.789
   ],
   "random25_B2": [
-   0.781,
-   0.695,
-   0.856
+   0.78,
+   0.696,
+   0.854
   ],
-  "n": 375,
-  "n_scored": 319,
-  "queries_scored": 114
+  "n": 378,
+  "n_scored": 322,
+  "queries_scored": 118
  },
  "extra_baselines_all_wrong": {
   "random25_unselected_B1": [
-   0.35,
-   0.258,
-   0.447
+   0.371,
+   0.281,
+   0.467
   ],
   "random25_unselected_B2": [
-   0.538,
-   0.445,
-   0.635
+   0.546,
+   0.448,
+   0.643
   ],
   "random25_plus_matched_B2": [
-   0.74,
-   0.66,
-   0.811
+   0.745,
+   0.666,
+   0.816
   ],
   "mixed_naive_B1_plus_random25_B1": [
-   0.836,
-   0.768,
+   0.841,
+   0.772,
    0.896
   ],
   "naive_B1_rows": {
-   "median": 13,
+   "median": 12,
    "p90": 42
+  },
+  "random25_plus_exact_B2": [
+   0.828,
+   0.763,
+   0.884
+  ],
+  "second_db_rows_total": {
+   "merged": 2128,
+   "matched": 1070,
+   "exact": 2128,
+   "queries": 118,
+   "exact_short": 0
   }
  },
  "real_witness_merge_B1": {
-  "queries": 95,
-  "hidden": 15,
-  "of": 388
+  "queries": 96,
+  "hidden": 16,
+  "of": 396
  }
 }

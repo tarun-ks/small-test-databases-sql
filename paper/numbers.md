@@ -159,110 +159,118 @@ queries 491, mutants 10653, catchable 8348, witnessed 8123, witness rows median 
 - N12: random 81.8% [79.5, 84.2]; optimiser 90.7% [89.3, 92.2]; gap 8.9 pts [7.7, 10.4]; queries gaining 46.8% [42.6, 51.3]
 
 ## Real errors: all
-queries 447; status {'possibly_correct': 735, 'wrong': 803, 'error': 74}; wrong distinct 803; wrong without NULLs 703; queries with wrong 244; without mutant witness 33
+queries 447; status {'possibly_correct': 740, 'wrong': 822, 'error': 74}; wrong distinct 822; wrong without NULLs 722; queries with wrong 248; without mutant witness 33
 - witness rows: median 2, p90 4, max 18, zero-row 31
-- per system: dail_gpt4 {'same_text_as_gold': 313, 'possibly_correct': 328, 'wrong': 189, 'error': 11}; graphix {'same_text_as_gold': 378, 'possibly_correct': 255, 'wrong': 198, 'error': 10}; din_sql {'same_text_as_gold': 360, 'possibly_correct': 235, 'wrong': 243, 'error': 3}; gpt4_few {'same_text_as_gold': 347, 'possibly_correct': 211, 'error': 45, 'wrong': 238}; gpt4_zero {'same_text_as_gold': 239, 'possibly_correct': 298, 'wrong': 294, 'error': 10}
-- all_wrong (n 803, scored 711 in 211 queries): separate 59.5% [53.0, 65.8]; naive_B1 68.6% [62.2, 74.7]; naive_B2 69.3% [63.0, 75.8]; smart_B2 68.9% [62.6, 75.0]; random25_B1 70.7% [64.6, 76.8]; random25_B2 77.4% [71.9, 82.6]
-- wrong_without_nulls (n 703, scored 634 in 211 queries): separate 62.9% [56.3, 69.5]; naive_B1 74.4% [68.1, 80.3]; naive_B2 74.9% [68.4, 81.2]; smart_B2 74.4% [67.7, 80.4]; random25_B1 74.8% [68.4, 81.3]; random25_B2 81.5% [76.0, 86.9]
-- strict (n 662, scored 593 in 211 queries): separate 60.9% [54.1, 67.7]; naive_B1 72.7% [66.2, 79.1]; naive_B2 73.2% [66.5, 79.7]; smart_B2 72.7% [65.8, 79.0]; random25_B1 74.2% [67.8, 80.3]; random25_B2 81.3% [75.1, 86.7]
-- extra baselines (all wrong): random25_unselected_B1 35.7% [29.0, 42.7]; random25_unselected_B2 56.3% [49.3, 63.4]; random25_plus_matched_B2 76.2% [70.5, 81.6]; mixed_naive_B1_plus_random25_B1 83.3% [78.3, 87.9]; naive B1 rows {'median': 13, 'p90': 39}
-- real-witness merge B1: hidden 35 of 732 (4.8%) in 173 queries
+- per system: dail_gpt4 {'same_text_as_gold': 307, 'possibly_correct': 328, 'wrong': 195, 'error': 11}; graphix {'same_text_as_gold': 365, 'possibly_correct': 261, 'wrong': 205, 'error': 10}; din_sql {'same_text_as_gold': 355, 'possibly_correct': 235, 'wrong': 248, 'error': 3}; gpt4_few {'same_text_as_gold': 344, 'possibly_correct': 211, 'error': 45, 'wrong': 241}; gpt4_zero {'same_text_as_gold': 236, 'possibly_correct': 299, 'wrong': 296, 'error': 10}
+- all_wrong (n 822, scored 730 in 215 queries): separate 59.9% [53.5, 66.2]; naive_B1 68.9% [62.7, 74.9]; naive_B2 69.6% [63.5, 75.7]; smart_B2 69.2% [62.9, 75.1]; random25_B1 71.2% [65.0, 77.0]; random25_B2 77.8% [72.6, 83.2]
+- wrong_without_nulls (n 722, scored 653 in 215 queries): separate 63.2% [56.3, 69.9]; naive_B1 74.6% [68.1, 80.7]; naive_B2 75.0% [68.6, 81.0]; smart_B2 74.6% [68.2, 80.4]; random25_B1 75.2% [69.0, 81.3]; random25_B2 81.9% [76.3, 87.0]
+- strict (n 668, scored 599 in 215 queries): separate 60.6% [53.8, 67.4]; naive_B1 72.5% [65.4, 78.9]; naive_B2 73.0% [66.0, 79.4]; smart_B2 72.5% [65.5, 78.7]; random25_B1 74.3% [67.9, 80.2]; random25_B2 81.3% [75.3, 86.7]
+- extra baselines (all wrong): random25_unselected_B1 36.8% [30.2, 43.9]; random25_unselected_B2 56.4% [49.7, 63.3]; random25_plus_matched_B2 76.7% [71.1, 82.1]; mixed_naive_B1_plus_random25_B1 83.7% [78.8, 88.2]; random25_plus_exact_B2 84.7% [80.3, 88.7]; naive B1 rows {'median': 13, 'p90': 39}; second database rows {'merged': 3775, 'matched': 1911, 'exact': 3775, 'queries': 215, 'exact_short': 0}
+- real-witness merge B1: hidden 37 of 749 (4.9%) in 175 queries
 
 ## Real errors: all_agg
-queries 207; status {'possibly_correct': 384, 'wrong': 373, 'error': 22}; wrong distinct 373; wrong without NULLs 310; queries with wrong 107; without mutant witness 10
+queries 207; status {'possibly_correct': 384, 'wrong': 381, 'error': 22}; wrong distinct 381; wrong without NULLs 318; queries with wrong 107; without mutant witness 10
 - witness rows: median 3, p90 5, max 18, zero-row 18
-- per system: dail_gpt4 {'same_text_as_gold': 159, 'possibly_correct': 155, 'wrong': 81, 'error': 1}; graphix {'same_text_as_gold': 194, 'possibly_correct': 113, 'wrong': 85, 'error': 4}; din_sql {'same_text_as_gold': 168, 'possibly_correct': 104, 'wrong': 122, 'error': 2}; gpt4_few {'same_text_as_gold': 172, 'possibly_correct': 99, 'error': 16, 'wrong': 109}; gpt4_zero {'same_text_as_gold': 104, 'possibly_correct': 156, 'wrong': 133, 'error': 3}
-- all_wrong (n 373, scored 345 in 97 queries): separate 64.9% [54.7, 74.7]; naive_B1 67.2% [57.7, 76.3]; naive_B2 68.1% [57.7, 76.9]; smart_B2 67.5% [58.1, 77.2]; random25_B1 75.4% [66.7, 83.8]; random25_B2 81.7% [73.5, 88.8]
-- wrong_without_nulls (n 310, scored 297 in 97 queries): separate 68.0% [57.1, 78.1]; naive_B1 73.4% [63.4, 82.5]; naive_B2 73.7% [63.6, 83.5]; smart_B2 73.1% [62.5, 82.5]; random25_B1 79.1% [69.6, 87.7]; random25_B2 85.2% [77.4, 92.8]
-- strict (n 287, scored 274 in 97 queries): separate 65.3% [54.6, 76.0]; naive_B1 71.2% [60.1, 80.7]; naive_B2 71.5% [60.7, 81.6]; smart_B2 70.8% [60.5, 81.0]; random25_B1 78.8% [69.0, 87.8]; random25_B2 85.0% [76.2, 92.9]
-- extra baselines (all wrong): random25_unselected_B1 36.5% [27.4, 46.5]; random25_unselected_B2 58.8% [49.3, 68.7]; random25_plus_matched_B2 78.6% [69.4, 86.5]; mixed_naive_B1_plus_random25_B1 82.9% [74.7, 90.2]; naive B1 rows {'median': 14, 'p90': 39}
-- real-witness merge B1: hidden 20 of 344 (5.8%) in 78 queries
+- per system: dail_gpt4 {'same_text_as_gold': 156, 'possibly_correct': 155, 'wrong': 84, 'error': 1}; graphix {'same_text_as_gold': 194, 'possibly_correct': 112, 'wrong': 86, 'error': 4}; din_sql {'same_text_as_gold': 165, 'possibly_correct': 104, 'wrong': 125, 'error': 2}; gpt4_few {'same_text_as_gold': 172, 'possibly_correct': 99, 'error': 16, 'wrong': 109}; gpt4_zero {'same_text_as_gold': 104, 'possibly_correct': 156, 'wrong': 133, 'error': 3}
+- all_wrong (n 381, scored 353 in 97 queries): separate 65.4% [55.4, 75.1]; naive_B1 67.7% [58.3, 76.5]; naive_B2 68.6% [58.2, 77.2]; smart_B2 68.0% [58.7, 77.5]; random25_B1 75.9% [67.4, 84.2]; random25_B2 82.2% [73.9, 89.1]
+- wrong_without_nulls (n 318, scored 305 in 97 queries): separate 68.5% [57.7, 78.4]; naive_B1 73.8% [64.0, 82.7]; naive_B2 74.1% [64.1, 83.7]; smart_B2 73.4% [63.0, 82.8]; random25_B1 79.7% [70.4, 88.1]; random25_B2 85.6% [77.9, 93.0]
+- strict (n 290, scored 277 in 97 queries): separate 65.3% [54.6, 75.9]; naive_B1 71.1% [60.0, 80.6]; naive_B2 71.5% [60.8, 81.7]; smart_B2 70.8% [60.5, 80.9]; random25_B1 79.1% [69.3, 87.9]; random25_B2 85.2% [76.3, 92.9]
+- extra baselines (all wrong): random25_unselected_B1 36.5% [27.3, 46.3]; random25_unselected_B2 58.4% [48.7, 68.4]; random25_plus_matched_B2 79.0% [70.0, 86.8]; mixed_naive_B1_plus_random25_B1 83.3% [75.2, 90.5]; random25_plus_exact_B2 86.7% [80.4, 92.2]; naive B1 rows {'median': 14, 'p90': 39}; second database rows {'merged': 1647, 'matched': 841, 'exact': 1647, 'queries': 97, 'exact_short': 0}
+- real-witness merge B1: hidden 21 of 353 (5.9%) in 79 queries
 
 ## Real errors: all_nonagg
-queries 240; status {'possibly_correct': 351, 'wrong': 430, 'error': 52}; wrong distinct 430; wrong without NULLs 393; queries with wrong 137; without mutant witness 23
+queries 240; status {'possibly_correct': 356, 'wrong': 441, 'error': 52}; wrong distinct 441; wrong without NULLs 404; queries with wrong 141; without mutant witness 23
 - witness rows: median 2, p90 4, max 9, zero-row 13
-- per system: dail_gpt4 {'same_text_as_gold': 154, 'possibly_correct': 173, 'wrong': 108, 'error': 10}; graphix {'same_text_as_gold': 184, 'possibly_correct': 142, 'wrong': 113, 'error': 6}; din_sql {'same_text_as_gold': 192, 'possibly_correct': 131, 'wrong': 121, 'error': 1}; gpt4_few {'same_text_as_gold': 175, 'possibly_correct': 112, 'wrong': 129, 'error': 29}; gpt4_zero {'same_text_as_gold': 135, 'wrong': 161, 'possibly_correct': 142, 'error': 7}
-- all_wrong (n 430, scored 366 in 114 queries): separate 54.4% [45.6, 62.2]; naive_B1 69.9% [61.7, 77.4]; naive_B2 70.5% [62.2, 77.6]; smart_B2 70.2% [61.8, 77.7]; random25_B1 66.4% [58.0, 74.6]; random25_B2 73.2% [64.9, 80.2]
-- wrong_without_nulls (n 393, scored 337 in 114 queries): separate 58.5% [50.0, 66.5]; naive_B1 75.4% [66.9, 82.9]; naive_B2 76.0% [67.7, 83.5]; smart_B2 75.7% [67.3, 83.1]; random25_B1 70.9% [62.1, 78.8]; random25_B2 78.3% [70.1, 85.4]
-- strict (n 375, scored 319 in 114 queries): separate 57.1% [47.9, 65.2]; naive_B1 74.0% [65.1, 81.6]; naive_B2 74.6% [65.5, 82.3]; smart_B2 74.3% [65.9, 82.3]; random25_B1 70.2% [60.7, 78.7]; random25_B2 78.1% [69.5, 85.6]
-- extra baselines (all wrong): random25_unselected_B1 35.0% [25.8, 44.7]; random25_unselected_B2 53.8% [44.5, 63.5]; random25_plus_matched_B2 74.0% [66.0, 81.1]; mixed_naive_B1_plus_random25_B1 83.6% [76.8, 89.6]; naive B1 rows {'median': 13, 'p90': 42}
-- real-witness merge B1: hidden 15 of 388 (3.9%) in 95 queries
+- per system: dail_gpt4 {'same_text_as_gold': 151, 'possibly_correct': 173, 'wrong': 111, 'error': 10}; graphix {'same_text_as_gold': 171, 'possibly_correct': 149, 'wrong': 119, 'error': 6}; din_sql {'same_text_as_gold': 190, 'possibly_correct': 131, 'wrong': 123, 'error': 1}; gpt4_few {'same_text_as_gold': 172, 'possibly_correct': 112, 'wrong': 132, 'error': 29}; gpt4_zero {'same_text_as_gold': 132, 'wrong': 163, 'possibly_correct': 143, 'error': 7}
+- all_wrong (n 441, scored 377 in 118 queries): separate 54.6% [45.8, 62.9]; naive_B1 70.0% [61.7, 77.9]; naive_B2 70.6% [62.3, 78.2]; smart_B2 70.3% [61.9, 77.8]; random25_B1 66.8% [58.4, 74.6]; random25_B2 73.7% [65.6, 80.8]
+- wrong_without_nulls (n 404, scored 348 in 118 queries): separate 58.6% [50.2, 66.7]; naive_B1 75.3% [66.9, 82.6]; naive_B2 75.9% [67.4, 83.4]; smart_B2 75.6% [67.3, 82.8]; random25_B1 71.3% [62.3, 78.8]; random25_B2 78.7% [70.7, 85.7]
+- strict (n 378, scored 322 in 118 queries): separate 56.5% [47.1, 64.7]; naive_B1 73.6% [65.2, 81.7]; naive_B2 74.2% [65.0, 82.3]; smart_B2 73.9% [65.3, 81.9]; random25_B1 70.2% [60.5, 78.9]; random25_B2 78.0% [69.6, 85.4]
+- extra baselines (all wrong): random25_unselected_B1 37.1% [28.1, 46.7]; random25_unselected_B2 54.6% [44.8, 64.3]; random25_plus_matched_B2 74.5% [66.6, 81.6]; mixed_naive_B1_plus_random25_B1 84.1% [77.2, 89.6]; random25_plus_exact_B2 82.8% [76.3, 88.4]; naive B1 rows {'median': 12, 'p90': 42}; second database rows {'merged': 2128, 'matched': 1070, 'exact': 2128, 'queries': 118, 'exact_short': 0}
+- real-witness merge B1: hidden 16 of 396 (4.0%) in 96 queries
 
 ## Real errors: bird
-queries 1241; status {'wrong': 1505, 'possibly_correct': 198, 'error': 441}; wrong distinct 1505; wrong without NULLs 1477; queries with wrong 1014; without mutant witness 0
+queries 1241; status {'wrong': 1517, 'possibly_correct': 201, 'error': 441}; wrong distinct 1517; wrong without NULLs 1489; queries with wrong 1015; without mutant witness 0
 - witness rows: median 2, p90 4, max 24, zero-row 120
-- per system: chatgpt {'wrong': 924, 'error': 175, 'possibly_correct': 79, 'same_text_as_gold': 24}; chatgpt_kg {'wrong': 744, 'possibly_correct': 164, 'error': 276, 'same_text_as_gold': 46}
-- all_wrong (n 1505, scored 1505 in 1014 queries): separate 72.6% [70.1, 75.1]; naive_B1 81.8% [79.5, 84.0]; naive_B2 82.7% [80.5, 84.8]; smart_B2 81.9% [79.5, 84.2]; random25_B1 79.7% [77.4, 82.0]; random25_B2 84.9% [82.8, 86.9]
-- wrong_without_nulls (n 1477, scored 1477 in 1014 queries): separate 72.7% [70.2, 75.2]; naive_B1 81.9% [79.6, 84.2]; naive_B2 82.9% [80.6, 85.1]; smart_B2 82.1% [79.9, 84.3]; random25_B1 80.3% [77.9, 82.6]; random25_B2 85.3% [83.3, 87.3]
-- strict (n 1421, scored 1421 in 1014 queries): separate 71.9% [69.2, 74.5]; naive_B1 81.4% [78.8, 83.7]; naive_B2 82.4% [80.2, 84.7]; smart_B2 81.5% [79.1, 83.9]; random25_B1 79.6% [77.2, 81.9]; random25_B2 84.8% [82.8, 87.0]
-- extra baselines (all wrong): random25_unselected_B1 34.6% [31.7, 37.6]; random25_unselected_B2 49.7% [46.6, 52.8]; random25_plus_matched_B2 84.7% [82.6, 86.7]; mixed_naive_B1_plus_random25_B1 90.2% [88.4, 91.8]; naive B1 rows {'median': 20, 'p90': 46}
-- real-witness merge B1: hidden 65 of 982 (6.6%) in 491 queries
+- per system: chatgpt {'wrong': 925, 'error': 175, 'possibly_correct': 79, 'same_text_as_gold': 23}; chatgpt_kg {'wrong': 742, 'possibly_correct': 167, 'error': 276, 'same_text_as_gold': 45}
+- all_wrong (n 1517, scored 1517 in 1015 queries): separate 72.2% [69.7, 74.8]; naive_B1 81.7% [79.4, 83.8]; naive_B2 82.6% [80.5, 84.8]; smart_B2 81.7% [79.4, 84.0]; random25_B1 79.4% [77.1, 81.6]; random25_B2 84.5% [82.5, 86.5]
+- wrong_without_nulls (n 1489, scored 1489 in 1015 queries): separate 72.4% [69.8, 74.9]; naive_B1 81.8% [79.3, 84.1]; naive_B2 82.8% [80.5, 84.9]; smart_B2 81.9% [79.8, 84.2]; random25_B1 80.0% [77.5, 82.3]; random25_B2 85.0% [83.0, 87.0]
+- strict (n 1432, scored 1432 in 1015 queries): separate 71.5% [68.7, 74.2]; naive_B1 81.2% [78.9, 83.5]; naive_B2 82.3% [79.9, 84.6]; smart_B2 81.4% [78.9, 83.7]; random25_B1 79.3% [76.7, 81.6]; random25_B2 84.4% [82.3, 86.6]
+- extra baselines (all wrong): random25_unselected_B1 34.4% [31.6, 37.4]; random25_unselected_B2 49.5% [46.5, 52.5]; random25_plus_matched_B2 84.3% [82.3, 86.4]; mixed_naive_B1_plus_random25_B1 90.0% [88.3, 91.7]; random25_plus_exact_B2 87.5% [85.5, 89.4]; naive B1 rows {'median': 19, 'p90': 46}; second database rows {'merged': 25949, 'matched': 13921, 'exact': 25949, 'queries': 1015, 'exact_short': 0}
+- real-witness merge B1: hidden 66 of 1004 (6.6%) in 502 queries
 
 ## Real errors: bird_agg
-queries 547; status {'wrong': 636, 'error': 255, 'possibly_correct': 95}; wrong distinct 636; wrong without NULLs 619; queries with wrong 435; without mutant witness 0
+queries 547; status {'wrong': 639, 'error': 255, 'possibly_correct': 97}; wrong distinct 639; wrong without NULLs 622; queries with wrong 435; without mutant witness 0
 - witness rows: median 2, p90 4, max 24, zero-row 76
-- per system: chatgpt {'wrong': 399, 'error': 90, 'possibly_correct': 32, 'same_text_as_gold': 1}; chatgpt_kg {'wrong': 283, 'error': 168, 'possibly_correct': 85, 'same_text_as_gold': 6}
-- all_wrong (n 636, scored 636 in 435 queries): separate 82.4% [79.2, 85.6]; naive_B1 86.6% [83.5, 89.5]; naive_B2 87.3% [84.3, 90.2]; smart_B2 87.1% [84.2, 90.0]; random25_B1 81.6% [78.3, 85.0]; random25_B2 86.9% [83.9, 89.8]
-- wrong_without_nulls (n 619, scored 619 in 435 queries): separate 83.0% [79.8, 86.2]; naive_B1 87.2% [84.2, 90.1]; naive_B2 88.0% [85.0, 90.9]; smart_B2 87.9% [85.0, 90.6]; random25_B1 82.6% [79.1, 85.9]; random25_B2 87.9% [84.9, 90.7]
-- strict (n 593, scored 593 in 435 queries): separate 82.5% [78.8, 85.8]; naive_B1 86.8% [83.6, 89.7]; naive_B2 87.7% [84.6, 90.4]; smart_B2 87.5% [84.3, 90.5]; random25_B1 81.8% [78.5, 85.2]; random25_B2 87.4% [84.3, 90.3]
-- extra baselines (all wrong): random25_unselected_B1 35.5% [31.0, 40.0]; random25_unselected_B2 50.2% [45.6, 54.7]; random25_plus_matched_B2 86.3% [83.2, 89.2]; mixed_naive_B1_plus_random25_B1 92.0% [89.4, 94.3]; naive B1 rows {'median': 26, 'p90': 53}
-- real-witness merge B1: hidden 47 of 402 (11.7%) in 201 queries
+- per system: chatgpt {'wrong': 399, 'error': 90, 'possibly_correct': 32, 'same_text_as_gold': 1}; chatgpt_kg {'wrong': 281, 'error': 168, 'possibly_correct': 87, 'same_text_as_gold': 6}
+- all_wrong (n 639, scored 639 in 435 queries): separate 82.0% [78.8, 85.2]; naive_B1 86.5% [83.4, 89.4]; naive_B2 87.2% [84.2, 90.1]; smart_B2 87.0% [84.0, 89.9]; random25_B1 81.2% [77.9, 84.6]; random25_B2 86.5% [83.5, 89.3]
+- wrong_without_nulls (n 622, scored 622 in 435 queries): separate 82.6% [79.4, 85.8]; naive_B1 87.1% [84.0, 90.1]; naive_B2 87.9% [85.0, 90.8]; smart_B2 87.8% [84.8, 90.5]; random25_B1 82.2% [78.7, 85.5]; random25_B2 87.5% [84.5, 90.3]
+- strict (n 596, scored 596 in 435 queries): separate 82.0% [78.6, 85.4]; naive_B1 86.7% [83.6, 89.7]; naive_B2 87.6% [84.4, 90.3]; smart_B2 87.4% [84.3, 90.3]; random25_B1 81.4% [78.1, 84.9]; random25_B2 86.9% [83.8, 89.9]
+- extra baselines (all wrong): random25_unselected_B1 35.4% [30.9, 39.9]; random25_unselected_B2 49.9% [45.4, 54.4]; random25_plus_matched_B2 85.9% [82.8, 88.8]; mixed_naive_B1_plus_random25_B1 91.9% [89.4, 94.2]; random25_plus_exact_B2 89.2% [86.6, 91.9]; naive B1 rows {'median': 26, 'p90': 53}; second database rows {'merged': 12934, 'matched': 7032, 'exact': 12934, 'queries': 435, 'exact_short': 0}
+- real-witness merge B1: hidden 48 of 408 (11.8%) in 204 queries
 
 ## Real errors: bird_nonagg
-queries 694; status {'wrong': 869, 'possibly_correct': 103, 'error': 186}; wrong distinct 869; wrong without NULLs 858; queries with wrong 579; without mutant witness 0
+queries 694; status {'wrong': 878, 'possibly_correct': 104, 'error': 186}; wrong distinct 878; wrong without NULLs 867; queries with wrong 580; without mutant witness 0
 - witness rows: median 2, p90 4, max 20, zero-row 44
-- per system: chatgpt {'wrong': 525, 'error': 85, 'possibly_correct': 47, 'same_text_as_gold': 23}; chatgpt_kg {'wrong': 461, 'possibly_correct': 79, 'error': 108, 'same_text_as_gold': 40}
-- all_wrong (n 869, scored 869 in 579 queries): separate 65.4% [61.9, 68.9]; naive_B1 78.3% [74.9, 81.4]; naive_B2 79.4% [76.4, 82.4]; smart_B2 78.0% [74.8, 81.1]; random25_B1 78.3% [75.1, 81.4]; random25_B2 83.3% [80.4, 86.2]
-- wrong_without_nulls (n 858, scored 858 in 579 queries): separate 65.3% [61.4, 68.9]; naive_B1 78.1% [74.8, 81.4]; naive_B2 79.3% [75.9, 82.4]; smart_B2 77.9% [74.8, 81.0]; random25_B1 78.7% [75.5, 81.8]; random25_B2 83.4% [80.6, 86.3]
-- strict (n 828, scored 828 in 579 queries): separate 64.3% [60.5, 68.1]; naive_B1 77.4% [74.1, 80.8]; naive_B2 78.6% [75.4, 81.8]; smart_B2 77.2% [73.8, 80.3]; random25_B1 78.0% [74.7, 81.0]; random25_B2 83.0% [80.0, 86.0]
-- extra baselines (all wrong): random25_unselected_B1 33.9% [30.2, 37.9]; random25_unselected_B2 49.4% [45.4, 53.3]; random25_plus_matched_B2 83.4% [80.5, 86.2]; mixed_naive_B1_plus_random25_B1 88.8% [86.5, 91.3]; naive B1 rows {'median': 16, 'p90': 40}
-- real-witness merge B1: hidden 18 of 580 (3.1%) in 290 queries
+- per system: chatgpt {'wrong': 526, 'error': 85, 'possibly_correct': 47, 'same_text_as_gold': 22}; chatgpt_kg {'wrong': 461, 'possibly_correct': 80, 'error': 108, 'same_text_as_gold': 39}
+- all_wrong (n 878, scored 878 in 580 queries): separate 65.1% [61.6, 68.7]; naive_B1 78.1% [74.9, 81.2]; naive_B2 79.3% [76.1, 82.3]; smart_B2 77.9% [74.6, 81.0]; random25_B1 78.0% [74.9, 81.1]; random25_B2 83.0% [80.2, 85.8]
+- wrong_without_nulls (n 867, scored 867 in 580 queries): separate 65.1% [61.4, 68.7]; naive_B1 78.0% [74.9, 81.1]; naive_B2 79.1% [75.7, 82.4]; smart_B2 77.7% [74.4, 80.9]; random25_B1 78.4% [75.2, 81.5]; random25_B2 83.2% [80.4, 85.9]
+- strict (n 836, scored 836 in 580 queries): separate 64.0% [60.4, 67.7]; naive_B1 77.3% [74.0, 80.5]; naive_B2 78.5% [75.3, 82.0]; smart_B2 77.0% [73.6, 80.5]; random25_B1 77.8% [74.4, 81.0]; random25_B2 82.7% [79.5, 85.4]
+- extra baselines (all wrong): random25_unselected_B1 33.7% [29.9, 37.7]; random25_unselected_B2 49.2% [45.2, 53.5]; random25_plus_matched_B2 83.1% [80.3, 86.1]; mixed_naive_B1_plus_random25_B1 88.7% [86.3, 91.2]; random25_plus_exact_B2 86.3% [83.6, 89.0]; naive B1 rows {'median': 16, 'p90': 40}; second database rows {'merged': 13015, 'matched': 6889, 'exact': 13015, 'queries': 580, 'exact_short': 0}
+- real-witness merge B1: hidden 18 of 596 (3.0%) in 298 queries
 
 ## Real errors: bird25
-queries 1104; status {'wrong': 1321, 'error': 391, 'possibly_correct': 182}; wrong distinct 1321; wrong without NULLs 1302; queries with wrong 885; without mutant witness 0
+queries 1104; status {'wrong': 1333, 'error': 391, 'possibly_correct': 184}; wrong distinct 1333; wrong without NULLs 1314; queries with wrong 886; without mutant witness 0
 - witness rows: median 2, p90 4, max 23, zero-row 103
-- per system: chatgpt {'wrong': 811, 'error': 153, 'possibly_correct': 80, 'same_text_as_gold': 25}; chatgpt_kg {'wrong': 652, 'possibly_correct': 152, 'error': 247, 'same_text_as_gold': 44}
-- all_wrong (n 1321, scored 1321 in 885 queries): separate 71.2% [68.3, 74.0]; naive_B1 81.4% [78.9, 83.8]; naive_B2 82.2% [79.7, 84.6]; smart_B2 80.5% [78.0, 83.0]; random25_B1 82.1% [79.7, 84.5]; random25_B2 86.2% [83.9, 88.5]
-- wrong_without_nulls (n 1302, scored 1302 in 885 queries): separate 71.3% [68.4, 74.0]; naive_B1 81.5% [79.0, 84.0]; naive_B2 82.3% [79.9, 84.8]; smart_B2 80.6% [78.2, 82.9]; random25_B1 82.4% [80.0, 84.8]; random25_B2 86.6% [84.3, 88.8]
-- strict (n 1251, scored 1251 in 885 queries): separate 70.3% [67.4, 73.1]; naive_B1 80.9% [78.3, 83.4]; naive_B2 81.8% [79.2, 84.3]; smart_B2 80.1% [77.6, 82.7]; random25_B1 81.9% [79.3, 84.3]; random25_B2 86.2% [84.0, 88.4]
-- extra baselines (all wrong): random25_unselected_B1 38.8% [35.6, 42.1]; random25_unselected_B2 48.8% [45.7, 52.2]; random25_plus_matched_B2 86.2% [84.1, 88.3]; mixed_naive_B1_plus_random25_B1 90.6% [88.7, 92.4]; naive B1 rows {'median': 19, 'p90': 46}
-- real-witness merge B1: hidden 57 of 872 (6.5%) in 436 queries
+- per system: chatgpt {'wrong': 812, 'error': 153, 'possibly_correct': 80, 'same_text_as_gold': 24}; chatgpt_kg {'wrong': 651, 'possibly_correct': 154, 'error': 247, 'same_text_as_gold': 43}
+- all_wrong (n 1333, scored 1333 in 886 queries): separate 70.8% [67.9, 73.6]; naive_B1 81.4% [78.9, 83.8]; naive_B2 82.2% [79.7, 84.7]; smart_B2 80.6% [78.2, 83.0]; random25_B1 82.1% [79.5, 84.5]; random25_B2 86.1% [84.0, 88.3]
+- wrong_without_nulls (n 1314, scored 1314 in 886 queries): separate 70.9% [68.1, 73.4]; naive_B1 81.5% [79.1, 83.9]; naive_B2 82.3% [79.9, 84.8]; smart_B2 80.7% [78.3, 83.1]; random25_B1 82.3% [80.0, 84.7]; random25_B2 86.5% [84.2, 88.6]
+- strict (n 1262, scored 1262 in 886 queries): separate 70.0% [67.0, 72.9]; naive_B1 80.9% [78.4, 83.3]; naive_B2 81.8% [79.1, 84.1]; smart_B2 80.1% [77.4, 82.6]; random25_B1 81.8% [79.3, 84.2]; random25_B2 86.1% [83.7, 88.3]
+- extra baselines (all wrong): random25_unselected_B1 38.6% [35.5, 41.7]; random25_unselected_B2 48.8% [45.7, 52.1]; random25_plus_matched_B2 86.1% [84.0, 88.2]; mixed_naive_B1_plus_random25_B1 90.6% [88.8, 92.4]; random25_plus_exact_B2 88.9% [86.9, 90.9]; naive B1 rows {'median': 19, 'p90': 46}; second database rows {'merged': 22392, 'matched': 11889, 'exact': 22392, 'queries': 886, 'exact_short': 0}
+- real-witness merge B1: hidden 58 of 894 (6.5%) in 447 queries
 
 ## Real errors: bird25_agg
-queries 488; status {'wrong': 554, 'error': 233, 'possibly_correct': 85}; wrong distinct 554; wrong without NULLs 542; queries with wrong 380; without mutant witness 0
+queries 488; status {'wrong': 557, 'error': 233, 'possibly_correct': 86}; wrong distinct 557; wrong without NULLs 545; queries with wrong 380; without mutant witness 0
 - witness rows: median 2, p90 4, max 23, zero-row 69
-- per system: chatgpt {'wrong': 350, 'possibly_correct': 32, 'error': 81, 'same_text_as_gold': 3}; chatgpt_kg {'wrong': 245, 'error': 155, 'possibly_correct': 77, 'same_text_as_gold': 7}
-- all_wrong (n 554, scored 554 in 380 queries): separate 80.3% [76.4, 84.2]; naive_B1 85.2% [81.9, 88.6]; naive_B2 86.5% [83.1, 89.6]; smart_B2 86.3% [83.0, 89.4]; random25_B1 83.4% [79.8, 86.8]; random25_B2 88.8% [85.9, 91.6]
-- wrong_without_nulls (n 542, scored 542 in 380 queries): separate 80.8% [77.0, 84.5]; naive_B1 85.6% [82.1, 88.9]; naive_B2 86.9% [83.5, 90.0]; smart_B2 86.7% [83.3, 90.0]; random25_B1 83.9% [80.5, 87.2]; random25_B2 89.5% [86.5, 92.3]
-- strict (n 519, scored 519 in 380 queries): separate 80.2% [76.1, 84.0]; naive_B1 85.2% [81.6, 88.9]; naive_B2 86.5% [82.9, 89.9]; smart_B2 86.3% [82.9, 89.5]; random25_B1 83.4% [79.7, 86.8]; random25_B2 89.2% [86.1, 92.1]
-- extra baselines (all wrong): random25_unselected_B1 40.4% [35.7, 45.3]; random25_unselected_B2 49.8% [44.9, 54.9]; random25_plus_matched_B2 88.6% [85.7, 91.6]; mixed_naive_B1_plus_random25_B1 91.3% [88.6, 94.0]; naive B1 rows {'median': 25, 'p90': 55}
-- real-witness merge B1: hidden 40 of 348 (11.5%) in 174 queries
+- per system: chatgpt {'wrong': 350, 'possibly_correct': 32, 'error': 81, 'same_text_as_gold': 3}; chatgpt_kg {'wrong': 244, 'error': 155, 'possibly_correct': 78, 'same_text_as_gold': 7}
+- all_wrong (n 557, scored 557 in 380 queries): separate 79.9% [76.0, 83.8]; naive_B1 85.3% [82.0, 88.6]; naive_B2 86.5% [83.2, 89.7]; smart_B2 86.4% [83.1, 89.5]; random25_B1 83.5% [79.9, 86.9]; random25_B2 88.9% [85.9, 91.7]
+- wrong_without_nulls (n 545, scored 545 in 380 queries): separate 80.4% [76.7, 84.1]; naive_B1 85.7% [82.2, 88.9]; naive_B2 87.0% [83.6, 90.1]; smart_B2 86.8% [83.4, 90.0]; random25_B1 84.0% [80.6, 87.3]; random25_B2 89.5% [86.6, 92.4]
+- strict (n 522, scored 522 in 380 queries): separate 79.7% [75.7, 83.5]; naive_B1 85.2% [81.4, 88.7]; naive_B2 86.6% [83.2, 89.9]; smart_B2 86.4% [83.0, 89.6]; random25_B1 83.5% [79.9, 86.9]; random25_B2 89.3% [86.2, 92.3]
+- extra baselines (all wrong): random25_unselected_B1 40.4% [35.6, 45.2]; random25_unselected_B2 49.7% [45.0, 54.8]; random25_plus_matched_B2 88.7% [85.7, 91.7]; mixed_naive_B1_plus_random25_B1 91.4% [88.6, 94.0]; random25_plus_exact_B2 89.8% [86.8, 92.5]; naive B1 rows {'median': 25, 'p90': 55}; second database rows {'merged': 11290, 'matched': 6347, 'exact': 11290, 'queries': 380, 'exact_short': 0}
+- real-witness merge B1: hidden 41 of 354 (11.6%) in 177 queries
 
 ## Real errors: bird25_nonagg
-queries 616; status {'wrong': 767, 'error': 158, 'possibly_correct': 97}; wrong distinct 767; wrong without NULLs 760; queries with wrong 505; without mutant witness 0
+queries 616; status {'wrong': 776, 'error': 158, 'possibly_correct': 98}; wrong distinct 776; wrong without NULLs 769; queries with wrong 506; without mutant witness 0
 - witness rows: median 2, p90 4, max 20, zero-row 34
-- per system: chatgpt {'wrong': 461, 'error': 72, 'possibly_correct': 48, 'same_text_as_gold': 22}; chatgpt_kg {'wrong': 407, 'possibly_correct': 75, 'error': 92, 'same_text_as_gold': 37}
-- all_wrong (n 767, scored 767 in 505 queries): separate 64.5% [60.6, 68.3]; naive_B1 78.6% [75.4, 82.0]; naive_B2 79.1% [75.8, 82.7]; smart_B2 76.4% [72.8, 79.7]; random25_B1 81.2% [77.8, 84.6]; random25_B2 84.4% [81.1, 87.4]
-- wrong_without_nulls (n 760, scored 760 in 505 queries): separate 64.5% [60.4, 68.6]; naive_B1 78.6% [74.9, 81.9]; naive_B2 79.1% [75.6, 82.4]; smart_B2 76.3% [72.5, 79.8]; random25_B1 81.3% [77.7, 84.6]; random25_B2 84.5% [81.3, 87.5]
-- strict (n 732, scored 732 in 505 queries): separate 63.4% [59.4, 67.2]; naive_B1 77.9% [74.3, 81.4]; naive_B2 78.4% [74.9, 82.2]; smart_B2 75.7% [72.2, 79.2]; random25_B1 80.7% [77.4, 84.0]; random25_B2 84.0% [80.8, 87.2]
-- extra baselines (all wrong): random25_unselected_B1 37.5% [33.6, 42.0]; random25_unselected_B2 48.1% [43.7, 52.7]; random25_plus_matched_B2 84.5% [81.3, 87.4]; mixed_naive_B1_plus_random25_B1 90.1% [87.5, 92.6]; naive B1 rows {'median': 16, 'p90': 41}
-- real-witness merge B1: hidden 17 of 524 (3.2%) in 262 queries
+- per system: chatgpt {'wrong': 462, 'error': 72, 'possibly_correct': 48, 'same_text_as_gold': 21}; chatgpt_kg {'wrong': 407, 'possibly_correct': 76, 'error': 92, 'same_text_as_gold': 36}
+- all_wrong (n 776, scored 776 in 506 queries): separate 64.3% [60.2, 68.1]; naive_B1 78.6% [75.2, 82.0]; naive_B2 79.1% [75.7, 82.4]; smart_B2 76.4% [72.8, 79.8]; random25_B1 81.1% [77.7, 84.1]; random25_B2 84.1% [81.0, 87.4]
+- wrong_without_nulls (n 769, scored 769 in 506 queries): separate 64.2% [60.5, 68.4]; naive_B1 78.5% [75.0, 81.8]; naive_B2 79.1% [75.6, 82.4]; smart_B2 76.3% [72.8, 79.7]; random25_B1 81.1% [77.7, 84.5]; random25_B2 84.3% [81.2, 87.3]
+- strict (n 740, scored 740 in 506 queries): separate 63.1% [59.2, 67.2]; naive_B1 77.8% [74.5, 81.4]; naive_B2 78.4% [74.9, 81.9]; smart_B2 75.7% [71.9, 79.1]; random25_B1 80.5% [77.2, 83.9]; random25_B2 83.8% [80.6, 86.9]
+- extra baselines (all wrong): random25_unselected_B1 37.2% [33.2, 41.6]; random25_unselected_B2 48.1% [43.6, 52.2]; random25_plus_matched_B2 84.3% [81.1, 87.2]; mixed_naive_B1_plus_random25_B1 90.1% [87.4, 92.5]; random25_plus_exact_B2 88.3% [85.6, 90.9]; naive B1 rows {'median': 16, 'p90': 41}; second database rows {'merged': 11102, 'matched': 5542, 'exact': 11102, 'queries': 506, 'exact_short': 0}
+- real-witness merge B1: hidden 17 of 540 (3.1%) in 270 queries
 
 ## Revised BIRD gold, paired
 items in both runs 1091, with changed gold text 153
-- original gold, common items: 1306 wrong: separate 72.7%; naive_B1 82.8%; naive_B2 83.5%; smart_B2 82.5%; random25_B1 80.8%; random25_B2 85.3%
-- revised gold, common items: 1302 wrong: separate 71.3%; naive_B1 81.5%; naive_B2 82.3%; smart_B2 80.5%; random25_B1 82.4%; random25_B2 86.4%
-- original gold, changed items: 191 wrong: separate 85.3%; naive_B1 88.5%; naive_B2 92.7%; smart_B2 90.6%; random25_B1 90.6%; random25_B2 92.7%
-- revised gold, changed items: 187 wrong: separate 84.0%; naive_B1 90.4%; naive_B2 91.4%; smart_B2 88.2%; random25_B1 87.7%; random25_B2 93.6%
+- original gold, common items: 1318 wrong: separate 72.3%; naive_B1 82.6%; naive_B2 83.3%; smart_B2 82.3%; random25_B1 80.4%; random25_B2 84.9%
+- revised gold, common items: 1314 wrong: separate 70.9%; naive_B1 81.5%; naive_B2 82.3%; smart_B2 80.5%; random25_B1 82.3%; random25_B2 86.3%
+- original gold, changed items: 192 wrong: separate 84.9%; naive_B1 88.5%; naive_B2 92.7%; smart_B2 90.6%; random25_B1 90.1%; random25_B2 92.2%
+- revised gold, changed items: 188 wrong: separate 83.5%; naive_B1 90.4%; naive_B2 91.5%; smart_B2 88.3%; random25_B1 87.8%; random25_B2 93.6%
 
 ## Witness sizes
 - Spider train mutants: 6233 witnessed; at most 3 rows 92.8%
 - BIRD mutants: 6954 witnessed; at most 3 rows 94.3%
-- Real errors (Spider + BIRD): 2308 wrong; at most 3 rows 82.2%
+- Real errors (Spider + BIRD): 2339 wrong; at most 3 rows 82.0%
 
 ## Real errors: mixed fixture and paired differences (points)
-- raw_realerr_all.json: 211 queries, 711 wrong; mixed (naive B1 + random B1) 83.3 [78.2, 88.0]%; mixed - random B2 5.9 [2.3, 9.6]; mixed - naive B2 13.9 [9.7, 18.7]; random B2 - naive B2 8.0 [2.0, 14.4]; random B2 - separate 17.9 [12.6, 23.7]; mixed - matched random pair 7.0 [4.3, 10.3]; random B2 - unselected random B2 21.1 [13.1, 28.9]
-- raw_realerr_bird.json: 1014 queries, 1505 wrong; mixed (naive B1 + random B1) 90.2 [88.5, 91.8]%; mixed - random B2 5.3 [3.7, 7.0]; mixed - naive B2 7.4 [5.8, 9.2]; random B2 - naive B2 2.1 [-0.3, 4.4]; random B2 - separate 12.3 [10.1, 14.6]; mixed - matched random pair 5.5 [4.1, 7.1]; random B2 - unselected random B2 35.1 [32.1, 38.3]
+- raw_realerr_all.json: 215 queries, 730 wrong; mixed (naive B1 + random B1) 83.7 [78.6, 88.4]%; mixed - random B2 5.9 [2.3, 9.8]; mixed - naive B2 14.1 [9.8, 18.9]; random B2 - naive B2 8.2 [2.6, 14.5]; random B2 - separate 17.9 [13.0, 23.3]; mixed - matched random pair 7.0 [4.1, 10.3]; random B2 - unselected random B2 21.4 [13.4, 29.4]; mixed - exact-size random pair -1.0 [-4.9, 2.5]; separate - unselected random B2 3.4 [-6.3, 12.4]
+  second database rows, total over 215 queries: merged 3775, matched (at most as many) 1911, exact 3775 (0 queries short of the merged size); first random database 3342
+- raw_realerr_bird.json: 1015 queries, 1517 wrong; mixed (naive B1 + random B1) 90.0 [88.3, 91.7]%; mixed - random B2 5.5 [4.1, 7.3]; mixed - naive B2 7.4 [5.8, 9.2]; random B2 - naive B2 1.9 [-0.5, 4.3]; random B2 - separate 12.3 [9.9, 14.4]; mixed - matched random pair 5.7 [4.2, 7.3]; random B2 - unselected random B2 35.0 [31.8, 38.2]; mixed - exact-size random pair 2.5 [1.0, 4.0]; separate - unselected random B2 22.7 [19.1, 26.2]
+  second database rows, total over 1015 queries: merged 25949, matched (at most as many) 13921, exact 25949 (0 queries short of the merged size); first random database 17989
+
+## Real errors: seed check (points)
+- raw_realerr_all.json: 215 queries, 730 wrong; separate 59.9 [53.1, 65.9]%; random B2 77.8 [72.5, 83.0]%; mixed 83.7 [78.8, 88.2]%; mixed - random B2 5.9 [2.4, 9.6]; mixed - exact-size random pair -1.0 [-4.9, 2.6]
+- raw_realerr_bird.json: 1015 queries, 1517 wrong; separate 72.2 [69.8, 74.9]%; random B2 84.5 [82.4, 86.7]%; mixed 90.0 [88.4, 91.7]%; mixed - random B2 5.5 [4.0, 7.2]; mixed - exact-size random pair 2.5 [1.0, 4.0]
+- raw_realerr_all_seed7771.json: 215 queries, 730 wrong; separate 61.6 [54.9, 67.7]%; random B2 77.1 [71.9, 82.1]%; mixed 81.8 [76.5, 86.5]%; mixed - random B2 4.7 [0.0, 9.6]; mixed - exact-size random pair -3.6 [-7.9, 0.3]
+- raw_realerr_bird_seed7771.json: 1014 queries, 1516 wrong; separate 72.9 [70.3, 75.5]%; random B2 84.1 [81.9, 86.2]%; mixed 89.8 [88.0, 91.5]%; mixed - random B2 5.7 [4.1, 7.3]; mixed - exact-size random pair 1.5 [-0.1, 3.1]
 
 ## Mutants: hidden counts, merged size, causes
 - Spider dev: 1111 witnessed; B1: hidden 179 of 1097 (16.3%), key-renaming only 14 (smart placement 14), additive 13; B2: hidden 108 of 1109 (9.7%), key-renaming only 2 (smart placement 2), additive 2; B3: hidden 73 of 1109 (6.6%), key-renaming only 2 (smart placement 0), additive 1
