@@ -72,22 +72,33 @@ class Gen:
             cols = self.schema['cols'][t]
             pk = self.schema['pk'][t]
             n = sizes[t]
+            names = [c for c, _ in cols]
             used, out = set(), []
             for _ in range(n * 4):
                 if len(out) >= n:
                     break
-                r = []
+                r, selfref, orphan = [], [], False
                 for name, typ in cols:
                     ref = self.fk.get((t, name))
                     if ref and ref[0] != t:
                         pv = [row[[c for c, _ in self.schema['cols'][ref[0]]].index(ref[1])] for row in rows.get(ref[0], [])]
                         v = self.rng.choice(pv) if pv and self.rng.random() > self.null_fk else None
+                        orphan = orphan or not pv
+                    elif ref and name not in pk:
+                        selfref.append((len(r), ref[1])); v = None          # filled in below
                     elif name in pk:
                         d = self.domain(name, typ)
                         v = self.rng.choice(d + list(range(3, 3 + n)) if typ == 'number' else d + [f'k{i}' for i in range(n)])
                     else:
                         v = None if self.rng.random() < self.null_col else self.rng.choice(self.domain(name, typ))
                     r.append(v)
+                for i, rc in selfref:
+                    # a self-reference points to an earlier row of this table or to the row itself
+                    cand = [row[names.index(rc)] for row in out] + [r[names.index(rc)]]
+                    cand = [x for x in cand if x is not None]
+                    r[i] = self.rng.choice(cand) if cand and self.rng.random() > self.null_fk else None
+                if self.null_fk == 0 and (orphan or any(r[i] is None for i, _ in selfref)):
+                    continue                                    # NULL-free databases: skip rows without a parent
                 key = tuple(r[[c for c, _ in cols].index(p)] for p in pk) if pk else None
                 if key is not None and (key in used or any(k is None for k in key)):
                     continue
@@ -133,37 +144,52 @@ def nrows(rows):
 # ---------------------------------------------------------------- merging with re-keying
 
 def rekey_merge(parts, gen, counter):
-    """Union of witness databases, renaming primary keys that collide and following FKs."""
+    """Union of witness databases. A primary-key value that clashes with an earlier part is
+    renamed to a fresh value in every row of its part, and every foreign key that refers to
+    it, including self-references, follows the new value."""
     schema = gen.schema
     merged = {t: [] for t in gen.tables}
     used = {t: set() for t in gen.tables}
     comps = []
     for rows in parts:
-        mapping = {}
-        comp = {t: [] for t in gen.tables}
+        mapping = {}                                   # (table, column, old value) -> new value
+        comp = {t: [list(r) for r in rows.get(t, [])] for t in gen.tables}
+        done = set()
         for t in gen.order:
             cols = [c for c, _ in schema['cols'][t]]
             types = dict(schema['cols'][t])
             pk = schema['pk'][t]
-            for r in rows.get(t, []):
-                r = list(r)
+            for r in comp[t]:                           # parents renamed so far
                 for i, c in enumerate(cols):
                     ref = gen.fk.get((t, c))
-                    if ref and r[i] is not None and (ref[0], ref[1], r[i]) in mapping:
-                        r[i] = mapping[(ref[0], ref[1], r[i])]
+                    if ref and ref[0] in done and r[i] is not None:
+                        r[i] = mapping.get((ref[0], ref[1], r[i]), r[i])
+            if pk:
+                pi = cols.index(pk[0])
+                clash = list(dict.fromkeys(r[pi] for r in comp[t] if tuple(r[cols.index(p)] for p in pk) in used[t]))
+                for v in clash:
+                    counter[0] += 1
+                    mapping[(t, pk[0], v)] = 100000 + counter[0] if types[pk[0]] == 'number' else f'fresh{counter[0]}'
+                for r in comp[t]:
+                    if r[pi] in clash:
+                        r[pi] = mapping[(t, pk[0], r[pi])]
+            done.add(t)
+        for t in gen.tables:                            # self-references and references inside cycles
+            cols = [c for c, _ in schema['cols'][t]]
+            order_t = gen.order.index(t)
+            for r in comp[t]:
+                for i, c in enumerate(cols):
+                    ref = gen.fk.get((t, c))
+                    if ref and r[i] is not None and gen.order.index(ref[0]) >= order_t:
+                        r[i] = mapping.get((ref[0], ref[1], r[i]), r[i])
+        for t in gen.tables:
+            pk = schema['pk'][t]
+            cols = [c for c, _ in schema['cols'][t]]
+            for r in comp[t]:
                 if pk:
-                    key = tuple(r[cols.index(p)] for p in pk)
-                    if key in used[t]:
-                        p = pk[0]                      # rename the first key column
-                        i = cols.index(p)
-                        counter[0] += 1
-                        new = 100000 + counter[0] if types[p] == 'number' else f'fresh{counter[0]}'
-                        mapping[(t, p, r[i])] = new
-                        r[i] = new
-                        key = tuple(r[cols.index(p)] for p in pk)
-                    used[t].add(key)
+                    used[t].add(tuple(r[cols.index(p)] for p in pk))
                 merged[t].append(tuple(r))
-                comp[t].append(tuple(r))
+            comp[t] = [tuple(r) for r in comp[t]]
         comps.append(comp)
     return merged, comps
 
@@ -191,7 +217,7 @@ def scalar(res):
     if isinstance(res, tuple) and len(res) == 1 and len(res[0]) == 1 and isinstance(res[0][0], (int, float)):
         return float(res[0][0])
     if isinstance(res, tuple) and len(res) == 1 and len(res[0]) == 1 and res[0][0] is None:
-        return 0.0
+        return 'NULL'
     return None
 
 
@@ -204,9 +230,11 @@ def classify(gen, sqls, m, comps):
         if a is None or b is None:
             scal = False
             break
-        diffs.append(b - a)
+        diffs.append('NULL' if 'NULL' in (a, b) else b - a)
     if not scal:
         return 'grouped_or_nonscalar'
+    if 'NULL' in diffs:
+        return 'nonadditive_interaction'           # a NULL answer does not add like a number
     nz = [d for d in diffs if abs(d) > 1e-9]
     if len(nz) >= 2 and abs(sum(diffs)) < 1e-9:
         return 'additive_cancellation'
@@ -282,37 +310,37 @@ def process(job):
         killed, dbs = suite_kills(gen, sqls, 0, wlist, assign, B, counter)
         return killed, dbs
 
+    def missed(killed, dbs):
+        """Witnessed mutants a merged fixture misses, split into hidden (with cause) and
+        key-renaming misses: the mutant's own part, after renaming, no longer separates it."""
+        reasons = {}
+        for db in dbs:
+            if len(db) < 4:
+                continue
+            merged, comps, members, res = db
+            for j, w in enumerate(members):
+                if w['m'] not in killed:
+                    alone = run_all(gen.schema, gen.tables, comps[j], [sqls[0], sqls[w['m']]])
+                    reasons[w['m']] = 'rekey_artifact' if alone[0] == alone[1] else classify(gen, sqls, w['m'], comps)
+        return reasons
+
     for B in BS:
         if not wlist:
             continue
         # round robin
         rr = [i % B for i in range(len(wlist))]
         killed, dbs = evaluate(rr, B)
-        masked = [w['m'] for w in wlist if w['m'] not in killed]
-        reasons = {}
-        for b, db in enumerate(dbs):
-            if len(db) < 4:
-                continue
-            merged, comps, members, res = db
-            for j, w in enumerate(members):
-                if w['m'] in masked:
-                    # own component alone after re-keying
-                    alone = run_all(gen.schema, gen.tables, comps[j], [sqls[0], sqls[w['m']]])
-                    if alone[0] == alone[1]:
-                        reasons[w['m']] = 'rekey_artifact'
-                    else:
-                        reasons[w['m']] = classify(gen, sqls, w['m'], comps)
+        reasons = missed(killed, dbs)
         for m in witnessed:
             per_mut[m][f'rr_B{B}'] = reasons.get(m, 'killed')
-        summary[f'rr_B{B}_masked'] = sum(1 for m in masked if reasons.get(m) != 'rekey_artifact')
-        summary[f'rr_B{B}_artifact'] = sum(1 for m in masked if reasons.get(m) == 'rekey_artifact')
+        summary[f'rr_B{B}_masked'] = sum(1 for v in reasons.values() if v != 'rekey_artifact')
+        summary[f'rr_B{B}_artifact'] = sum(1 for v in reasons.values() if v == 'rekey_artifact')
 
-        # random assignments
+        # random placements of the witnesses (same accounting)
         rmask = []
         for _ in range(RANDOM_ASSIGN):
             a = [rng.randrange(B) for _ in wlist]
-            k, _ = evaluate(a, B)
-            rmask.append(sum(1 for w in wlist if w['m'] not in k))
+            rmask.append(sum(1 for v in missed(*evaluate(a, B)).values() if v != 'rekey_artifact'))
         summary[f'rand_B{B}_masked_mean'] = sum(rmask) / len(rmask)
 
         # smart placement: local search over the witness placement
@@ -325,7 +353,12 @@ def process(job):
             k, _ = evaluate(a, B)
             if len(set(k) & wset) >= best_k:
                 best_a, best_k = a, len(set(k) & wset)
-        summary[f'opt_B{B}_masked'] = len(wlist) - best_k if B > 1 else summary[f'rr_B{B}_masked'] + summary[f'rr_B{B}_artifact']
+        # the same accounting as the naive merge: key-renaming misses are counted apart
+        oreasons = missed(*evaluate(best_a, B)) if B > 1 else reasons
+        for m in witnessed:
+            per_mut[m][f'opt_B{B}'] = oreasons.get(m, 'killed')
+        summary[f'opt_B{B}_masked'] = sum(1 for v in oreasons.values() if v != 'rekey_artifact')
+        summary[f'opt_B{B}_artifact'] = sum(1 for v in oreasons.values() if v == 'rekey_artifact')
 
         # random greedy fixtures
         for N in M2_BUDGETS:
@@ -339,6 +372,9 @@ def process(job):
                         best, gain, bk = i, g, k
                 chosen.append(best); killedN |= bk
             summary[f'm2_N{N}_B{B}_killed'] = len(killedN & killable)
+            # unselected baseline: the first B databases of the same pool, chosen without looking at mutants
+            first = set().union(*({m for m in valid if res[m] != 'ERROR' and res[0] != 'ERROR' and res[m] != res[0]} for res in m2[N][:B]))
+            summary[f'rand_N{N}_B{B}_killed'] = len(first & killable)
             for m in witnessed:
                 per_mut[m][f'm2_N{N}_B{B}'] = m in killedN
     summary['per_mut'] = {str(m): v for m, v in per_mut.items()}

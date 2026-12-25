@@ -34,9 +34,9 @@ def load_preds():
     return out
 
 
-def clean(sql):
+def clean(sql, schema=None):
     sql = sql.strip().rstrip(';').strip()
-    return mutate.fix_quotes(sql)
+    return mutate.fix_quotes(sql, schema)
 
 
 def same(a, b):
@@ -46,14 +46,20 @@ def same(a, b):
     if not (isinstance(a, tuple) and isinstance(b, tuple)) or len(a) != len(b) or not a:
         return False
     w = len(a[0])
-    if any(len(r) != w for r in b) or w > 6:
+    if any(len(r) != w for r in b):
         return False
     key = lambda r: repr(r)
     sa = sorted(a, key=key)
-    for perm in itertools.permutations(range(w)):
-        if sorted((tuple(r[j] for j in perm) for r in b), key=key) == sa:
-            return True
-    return False
+    # column j of a can only come from a column of b with the same multiset of values
+    col = lambda rows, j: sorted((r[j] for r in rows), key=repr)
+    cand = [[k for k in range(w) if col(b, k) == col(a, j)] for j in range(w)]
+    if any(not c for c in cand):
+        return False
+    def search(j, perm, taken):
+        if j == w:
+            return sorted((tuple(r[k] for k in perm) for r in b), key=key) == sa
+        return any(search(j + 1, perm + [k], taken | {k}) for k in cand[j] if k not in taken)
+    return search(0, [], frozenset())
 
 
 def kills(schema, tables, rows, sqls, idx):
@@ -67,7 +73,7 @@ def process(job):
     qi, q, gold_sql, preds = job
     rng = random.Random(SEED + qi)
     try:
-        gtree = mutate.parse(gold_sql)
+        gtree = mutate.parse(gold_sql, q['schema'])
     except Exception:
         return {'qid': q['qid'], 'error': 'gold parse'}
     schema = q['schema']
@@ -76,7 +82,7 @@ def process(job):
     # distinct predictions
     plist, owners = [], {}
     for s, p in preds.items():
-        c = clean(p)
+        c = clean(p, schema)
         key = ' '.join(c.lower().split())
         if key == ' '.join(gold.lower().split()):
             owners.setdefault('__gold__', []).append(s); continue
@@ -87,7 +93,7 @@ def process(job):
     ptables, pdom = set(), {}
     for p in plist:
         try:
-            t = mutate.parse(p)
+            t = mutate.parse(p, schema)
             ptables |= {x.name.lower() for x in t.find_all(merge_study.exp.Table)}
             for k, v in mutate.literal_domains(t).items():
                 pdom.setdefault(k, set()).update(v)
@@ -132,9 +138,10 @@ def process(job):
     gtruth.null_fk, gtruth.null_col = 0.05, 0.08
     status, pwit, nonnull = {}, {}, {}
     for i in pidx:
-        if all(r[i] == 'ERROR' for _, r in pool):
+        if all(r[i] == 'ERROR' for _, r in pool + nn_pool):
             status[i] = 'error'; continue
-        ws = [rows for rows, r in pool if r[0] != 'ERROR' and r[i] != 'ERROR' and not same(r[0], r[i])]
+        # wrong if any database, with or without NULLs, separates the prediction from gold
+        ws = [rows for rows, r in pool + nn_pool if r[0] != 'ERROR' and r[i] != 'ERROR' and not same(r[0], r[i])]
         nonnull[i] = any(r[0] != 'ERROR' and r[i] != 'ERROR' and not same(r[0], r[i]) for _, r in nn_pool)
         if ws:
             status[i] = 'wrong'; pwit[i] = min(ws, key=nrows)
@@ -203,6 +210,22 @@ def process(job):
             r, k = max(m2, key=lambda x: len(x[1] - got))
             chosen.append(r); got |= k
         fx[f'random25_B{B}'] = caught(chosen)
+        if B == 1:
+            first_pick, first_kills = chosen[0], got
+        # unselected baseline: the first B databases of the pool
+        fx[f'random25_unselected_B{B}'] = caught([rows for rows, _ in m2[:B]])
+    # matched budget: next to the random database, a second random database with as many rows
+    # as the one-database naive merge, picked greedily for mutants (compare with mixed)
+    if wl:
+        M = nrows(rekey_merge(wl, gfix, [0])[0])      # own counter, so later merges are unchanged
+        out['naive_B1_rows'] = M
+        if M:
+            pool_m = []
+            for _ in range(2000):
+                rows = gfix.make(gfix.random_sizes(total=M))
+                pool_m.append((rows, kills(schema, all_tables, rows, sqls, midx)[0]))
+            second = max(pool_m, key=lambda x: len(x[1] - first_kills))[0]
+            fx['random25_plus_matched_B2'] = caught([first_pick, second])
     out['fixtures'] = {k: sorted(v) for k, v in fx.items()}
     out['wrong_idx'] = wrong
     out['mutants_witnessed'] = len(wl)

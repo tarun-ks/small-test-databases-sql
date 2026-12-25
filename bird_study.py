@@ -53,7 +53,7 @@ def select(dev, schemas, nested):
     kept, reasons, seen = [], collections.Counter(), set()
     for x in dev:
         try:
-            t = mutate.parse(x['SQL'])
+            t = mutate.parse(x['SQL'], schemas[x['db_id']])
         except Exception:
             reasons['parse error'] += 1; continue
         r = mutate.eligible(t, nested)
@@ -74,7 +74,7 @@ def select_real(dev, schemas, preds):
         if not x.get('same_question', True):
             reasons['question rewritten in 2025'] += 1; continue
         try:
-            t = mutate.parse(x['SQL'])
+            t = mutate.parse(x['SQL'], schemas[x['db_id']])
         except Exception:
             reasons['parse error'] += 1; continue
         if any(isinstance(n, merge_study.exp.Limit) for n in t.walk()):

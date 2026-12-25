@@ -7,6 +7,7 @@ Run:  python -B summarize_real_errors.py raw_realerr_all.json [--agg | --nonagg]
 import json, random, collections, pathlib
 
 import sys, re
+from mutate import fix_quotes
 R = pathlib.Path(__file__).resolve().parent / 'results'
 SRC = sys.argv[1] if len(sys.argv) > 1 else 'raw_realerr_all.json'
 SUF = SRC.replace('raw_realerr', '').replace('.json', '')
@@ -48,7 +49,8 @@ out['wrong_without_nulls'] = sum(1 for r in d for p in r['preds'] if p['status']
 
 qw = [r for r in d if r.get('wrong_idx')]
 out['queries_with_wrong'] = len(qw)
-lit = lambda s: sorted(re.findall(r"'([^']*)'", s))
+# string constants, after turning double-quoted strings into single-quoted ones (as the runs do)
+lit = lambda s: sorted(m.replace("''", "'") for m in re.findall(r"'((?:[^']|'')*)'", fix_quotes(s)))
 def caseonly(r, i):
     a, b = lit(r['gold']), lit(r['preds'][i - 1]['sql'])
     return a != b and [x.lower() for x in a] == [x.lower() for x in b]
@@ -65,6 +67,17 @@ for subset in ('all_wrong', 'wrong_without_nulls', 'strict'):
     blk['n_scored'] = sum(len(ids(r)) for r in qw if 'separate' in r['fixtures'])
     blk['queries_scored'] = sum(1 for r in qw if 'separate' in r['fixtures'])
     out['fixture_catch_rate_' + subset] = blk
+# baselines added later get their own bootstrap draws, so the intervals above do not move
+rng = random.Random(7)
+NEW = {'random25_unselected_B1': 'random25_unselected_B1', 'random25_unselected_B2': 'random25_unselected_B2',
+       'random25_plus_matched_B2': 'random25_plus_matched_B2'}
+g = [r for r in qw if 'separate' in r['fixtures']]
+fxs = lambda r, k: set(r['fixtures'].get(k, r['fixtures'].get('random25_B1', [])))
+blk = {k: ci(g, lambda r: sum(1 for i in r['wrong_idx'] if i in fxs(r, k)), lambda r: len(r['wrong_idx'])) for k in NEW}
+blk['mixed_naive_B1_plus_random25_B1'] = ci(g, lambda r: len(set(r['wrong_idx']) & (fxs(r, 'naive_B1') | fxs(r, 'random25_B1'))), lambda r: len(r['wrong_idx']))
+rows_m = sorted(r['naive_B1_rows'] for r in g if 'naive_B1_rows' in r)
+blk['naive_B1_rows'] = {'median': rows_m[len(rows_m) // 2], 'p90': rows_m[int(.9 * len(rows_m))]} if rows_m else None
+out['extra_baselines_all_wrong'] = blk
 m = [r for r in qw if 'real_merge_B1_hidden' in r]
 out['real_witness_merge_B1'] = {'queries': len(m), 'hidden': sum(r['real_merge_B1_hidden'] for r in m),
                                 'of': sum(len(r['wrong_idx']) for r in m)}

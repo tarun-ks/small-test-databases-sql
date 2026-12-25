@@ -84,6 +84,7 @@ def process_s1(job):
     for N in NS:
         best_m2 = max(m2pool[N], key=lambda x: len(x[1]))
         out[f'm2_N{N}'] = len(best_m2[1])
+        out[f'rand_N{N}'] = len(m2pool[N][0][1])     # unselected baseline: the first database of the pool
         fit = [c for c in cands if nrows(c) <= N]
         best_k = set()
         for start in ([best_m2[0]], []):

@@ -52,13 +52,21 @@ def load_schemas(path=None):
     return schemas
 
 
-def fix_quotes(sql):
-    # Spider uses double quotes for string literals; make them standard.
-    return re.sub(r'"([^"]*)"', lambda m: "'" + m.group(1).replace("'", "''") + "'", sql)
+def fix_quotes(sql, schema=None):
+    """Spider uses double quotes for string literals; make them standard. With a schema,
+    a double-quoted table or column name stays an identifier, as in SQLite."""
+    names = set()
+    if schema:
+        names = {t.lower() for t in schema['cols']} | {c.lower() for cols in schema['cols'].values() for c, _ in cols}
+    def sub(m):
+        if m.group(1).lower() in names:
+            return m.group(0)
+        return "'" + m.group(1).replace("'", "''") + "'"
+    return re.sub(r'"([^"]*)"', sub, sql)
 
 
-def parse(sql):
-    return sqlglot.parse_one(fix_quotes(sql), read='sqlite')
+def parse(sql, schema=None):
+    return sqlglot.parse_one(fix_quotes(sql, schema), read='sqlite')
 
 
 def eligible(tree, nested=False):

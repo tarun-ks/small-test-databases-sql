@@ -10,7 +10,7 @@ $PY -B merge_study.py --train           # Spider train, flat queries       (1 mi
 $PY -B tiny_db_study.py                 # Spider dev: one tiny database and nested queries (15 s)
 $PY -B tiny_db_study.py --train         # Spider train: the same (1 min)
 $PY -B real_errors.py                   # Spider dev: real errors of five prediction sets (30 s)
-$PY -B bird_study.py                    # BIRD dev: all three studies (5 min)
+$PY -B bird_study.py                    # BIRD dev: all three studies (6 min)
 $PY -B bird_study.py --gold2025         # BIRD dev with the revised 2025 gold (10 min)
 $PY -B merge_study.py --seed 7771       # Spider dev again with a second seed (15 s)
 

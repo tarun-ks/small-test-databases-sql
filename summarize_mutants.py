@@ -7,6 +7,7 @@ import json, random, pathlib, collections
 
 R = pathlib.Path(__file__).resolve().parent / 'results'
 rng = random.Random(1)
+rng_extra = random.Random(5)                # separate draws for the unselected baseline
 BOOT = 2000
 
 
@@ -15,14 +16,14 @@ def load(name):
     return [r for r in json.loads(p.read_text())['results'] if 'error' not in r] if p.exists() else []
 
 
-def ci(groups, num, den):
+def ci(groups, num, den, gen=None):
     """Ratio sum(num)/sum(den) with a 95% bootstrap CI resampling queries."""
     vals = [(num(g), den(g)) for g in groups]
     vals = [v for v in vals if v[1] > 0] or [(0, 1)]
     point = sum(n for n, _ in vals) / sum(d for _, d in vals)
     bs = []
     for _ in range(BOOT):
-        s = [vals[rng.randrange(len(vals))] for _ in vals]
+        s = [vals[(gen or rng).randrange(len(vals))] for _ in vals]
         bs.append(sum(n for n, _ in s) / max(1e-12, sum(d for _, d in s)))
     bs.sort()
     return [round(point, 4), round(bs[int(0.025 * BOOT)], 4), round(bs[int(0.975 * BOOT)], 4)]
@@ -59,7 +60,9 @@ def merge_block(res):
             'reasons': dict(collections.Counter(x[f'rr_B{B}'] for x in rows if hid(x, B))),
         }
         if B > 1:
-            out[f'B{B}']['smart_placement_hidden_rate'] = ci(res, lambda r: r.get(f'opt_B{B}_masked', 0), lambda r: r['n_witnessed'] if f'opt_B{B}_masked' in r else 0)
+            out[f'B{B}']['smart_placement_hidden_rate'] = ci(res, lambda r: r.get(f'opt_B{B}_masked', 0), lambda r: r['n_witnessed'] - r.get(f'opt_B{B}_artifact', 0) if f'opt_B{B}_masked' in r else 0)
+        for N in (10, 25, 50):
+            out[f'B{B}'][f'unselected_random_N{N}_catch'] = ci(res, lambda r: r.get(f'rand_N{N}_B{B}_killed', 0), lambda r: r['n_killable'] if f'rand_N{N}_B{B}_killed' in r else 0, gen=rng_extra)
     def brk(key):
         d = {}
         for k in sorted({str(x[key]) for x in rows}):
@@ -84,6 +87,8 @@ def s1_block(res):
             'gap_points': ci(res, lambda r: r[f'cao_N{N}'] - r[f'm2_N{N}'], lambda r: r['catchable']),
             'queries_gaining': ci(res, lambda r: int(r[f'cao_N{N}'] > r[f'm2_N{N}']), lambda r: 1),
         }
+        if all(f'rand_N{N}' in r for r in res):
+            out[f'N{N}']['unselected_random'] = ci(res, lambda r: r[f'rand_N{N}'], lambda r: r['catchable'], gen=rng_extra)
     return out
 
 

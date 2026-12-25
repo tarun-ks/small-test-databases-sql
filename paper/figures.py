@@ -215,7 +215,8 @@ write('fig_tiny', body)
 
 # ---------------------------------------------------------------- real errors (RQ5)
 fx = [('separate', 'Separate witnesses'), ('naive_B1', 'Naive merge, $B=1$'), ('naive_B2', 'Naive merge, $B=2$'),
-      ('smart_B2', 'Smart placement, $B=2$'), ('random25_B1', 'Random, $B=1$'), ('random25_B2', 'Random, $B=2$')]
+      ('smart_B2', 'Smart placement, $B=2$'), ('random25_B1', 'Random, $B=1$'), ('random25_B2', 'Random, $B=2$'),
+      ('mixed_naive_B1_plus_random25_B1', 'Mixed: merge + random')]
 x_lo, sx = 50, 0.15
 W = (95 - x_lo) * sx
 body = []
@@ -226,16 +227,20 @@ for i, (k, label) in enumerate(fx):
     y = -i * 0.42
     body.append(f'\\node[lab,left] at (0,{y:.3f}) {{{label}}};')
     for tag, dot, dy in (('all', 'dotA', 0.09), ('bird', 'dotB', -0.09)):
-        m, lo, hi = (P(t) for t in real[tag]['fixture_catch_rate_all_wrong'][k])
+        src = real[tag]['fixture_catch_rate_all_wrong'] if k in real[tag]['fixture_catch_rate_all_wrong'] else real[tag]['extra_baselines_all_wrong']
+        m, lo, hi = (P(t) for t in src[k])
         yy = y + dy
         body.append(f'\\draw[whisk] ({(lo - x_lo) * sx:.3f},{yy:.3f}) -- ({(hi - x_lo) * sx:.3f},{yy:.3f});')
         body.append(f'\\node[{dot}] at ({(m - x_lo) * sx:.3f},{yy:.3f}) {{}};')
-        if k in ('separate', 'random25_B2'):
-            if tag == 'all':
+        if k in ('separate', 'random25_B2', 'mixed_naive_B1_plus_random25_B1'):
+            if tag == 'all' and k == 'separate':
                 body.append(f'\\node[val,anchor=south] at ({(m - x_lo) * sx:.3f},{yy + 0.05:.3f}) {{{fmt(m)}}};')
+            elif tag == 'all':
+                body.append(f'\\node[val,anchor=east] at ({(lo - x_lo) * sx - 0.04:.3f},{yy:.3f}) {{{fmt(m)}}};')
             else:
                 body.append(f'\\node[val,anchor=west] at ({(hi - x_lo) * sx + 0.04:.3f},{yy:.3f}) {{{fmt(m)}}};')
-body += legend([('Spider dev (715 scored)', 'cA', 'dotA'), ('BIRD dev (1,504 scored)', 'cB', 'dotB')], -1.2, 0.95, step=3.0)
+ns = {t: f"{real[t]['fixture_catch_rate_all_wrong']['n_scored']:,}" for t in ('all', 'bird')}
+body += legend([(f'Spider dev ({ns["all"]} scored)', 'cA', 'dotA'), (f'BIRD dev ({ns["bird"]} scored)', 'cB', 'dotB')], -1.2, 0.95, step=3.0)
 write('fig_real', body)
 # ---------------------------------------------------------------- random greedy vs N (RQ2)
 sy = 0.09

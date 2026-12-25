@@ -12,6 +12,8 @@ for tag in ['dev_flat', 'dev_nested', 'train_all', 'train_flat', 'train_nested',
     for B in ['B1', 'B2', 'B3']:
         b = v[B]; r = b['reasons']; tot = sum(r.values())
         sm = ci(b['smart_placement_hidden_rate']) if 'smart_placement_hidden_rate' in b else '-'
+        if 'unselected_random_N25_catch' in b:
+            out.append(f"- {B} unselected random: N10 {ci(b['unselected_random_N10_catch'])}; N25 {ci(b['unselected_random_N25_catch'])}; N50 {ci(b['unselected_random_N50_catch'])}")
         out.append(f"- {B}: hidden {ci(b['hidden_rate'])}; queries affected {ci(b['query_share'])}; smart {sm}; "
                    f"random N10 {ci(b['random_N10_catch'])}; N25 {ci(b['random_N25_catch'])}; N50 {ci(b['random_N50_catch'])}; "
                    f"recovered by N25 {ci(b['recovered_by_random_N25'])}; reasons {r} (additive share {pc(r.get('additive_cancellation',0)/tot) if tot else '-'})")
@@ -23,6 +25,8 @@ for tag in ['s1_dev', 's1_train', 's1_bird', 's1_bird_flat', 's1_bird_nested', '
     v = S[tag]; out.append(f"## One tiny database: {tag} ({v['queries']} queries)")
     for N in ['N5', 'N8', 'N12']:
         b = v[N]
+        if 'unselected_random' in b:
+            out.append(f"- {N}: unselected random {ci(b['unselected_random'])}")
         out.append(f"- {N}: random {ci(b['random'])}; optimiser {ci(b['optimiser'])}; gap {100*b['gap_points'][0]:.1f} pts [{100*b['gap_points'][1]:.1f}, {100*b['gap_points'][2]:.1f}]; queries gaining {ci(b['queries_gaining'])}")
     out.append('')
 for f in ['all', 'all_agg', 'all_nonagg', 'bird', 'bird_agg', 'bird_nonagg', 'bird25', 'bird25_agg', 'bird25_nonagg']:
@@ -34,6 +38,9 @@ for f in ['all', 'all_agg', 'all_nonagg', 'bird', 'bird_agg', 'bird_nonagg', 'bi
     for s in ['all_wrong', 'wrong_without_nulls', 'strict']:
         b = d['fixture_catch_rate_' + s]
         out.append(f"- {s} (n {b['n']}, scored {b['n_scored']} in {b['queries_scored']} queries): " + '; '.join(f"{k} {ci(b[k])}" for k in ['separate', 'naive_B1', 'naive_B2', 'smart_B2', 'random25_B1', 'random25_B2']))
+    if 'extra_baselines_all_wrong' in d:
+        e = d['extra_baselines_all_wrong']
+        out.append('- extra baselines (all wrong): ' + '; '.join(f"{k} {ci(v)}" for k, v in e.items() if k != 'naive_B1_rows') + f"; naive B1 rows {e['naive_B1_rows']}")
     m = d['real_witness_merge_B1']; out.append(f"- real-witness merge B1: hidden {m['hidden']} of {m['of']} ({pc(m['hidden']/m['of'])}) in {m['queries']} queries")
     out.append('')
 # revised BIRD gold: paired point rates on items present in both runs
@@ -91,7 +98,9 @@ for f in ('raw_realerr_all.json', 'raw_realerr_bird.json'):
                f"mixed - random B2 {boot_rate(pair(mixed, lambda r: fx(r, 'random25_B2')), 12)}; "
                f"mixed - naive B2 {boot_rate(pair(mixed, lambda r: fx(r, 'naive_B2')), 13)}; "
                f"random B2 - naive B2 {boot_rate(pair(lambda r: fx(r, 'random25_B2'), lambda r: fx(r, 'naive_B2')), 14)}; "
-               f"random B2 - separate {boot_rate(pair(lambda r: fx(r, 'random25_B2'), lambda r: fx(r, 'separate')), 15)}")
+               f"random B2 - separate {boot_rate(pair(lambda r: fx(r, 'random25_B2'), lambda r: fx(r, 'separate')), 15)}; "
+               f"mixed - matched random pair {boot_rate(pair(mixed, lambda r: set(r['fixtures'].get('random25_plus_matched_B2', r['fixtures']['random25_B1']))), 16)}; "
+               f"random B2 - unselected random B2 {boot_rate(pair(lambda r: fx(r, 'random25_B2'), lambda r: fx(r, 'random25_unselected_B2')), 17)}")
 out.append('')
 # mutant study: hidden counts and denominators, merged fixture size, causes by operator
 out.append('## Mutants: hidden counts, merged size, causes')
@@ -103,7 +112,8 @@ for name, fs in (('Spider dev', ['raw.json', 'raw_nested.json']), ('Spider train
         art = sum(v[f'rr_B{B}'] == 'rekey_artifact' for v in muts)
         hid = sum(v[f'rr_B{B}'] not in ('killed', 'rekey_artifact') for v in muts)
         add_ = sum(v[f'rr_B{B}'] == 'additive_cancellation' for v in muts)
-        line.append(f"B{B}: hidden {hid} of {len(muts) - art} ({pc(hid / (len(muts) - art))}), key-renaming only {art}, additive {add_}")
+        oart = sum(v.get(f'opt_B{B}') == 'rekey_artifact' for v in muts)
+        line.append(f"B{B}: hidden {hid} of {len(muts) - art} ({pc(hid / (len(muts) - art))}), key-renaming only {art} (smart placement {oart}), additive {add_}")
     sizes = sorted(sum(v['witness_rows'] for v in r['per_mut'].values() if v['witness_rows'] is not None) for r in res)
     sizes = [x for x in sizes if x > 0]
     const = collections.Counter(v['rr_B1'] for v in muts if v['op'] == 'const' and v['rr_B1'] not in ('killed', 'rekey_artifact'))
@@ -118,7 +128,7 @@ if seed.exists():
         def hr(B):
             ok = [v for v in muts if v[f'rr_B{B}'] != 'rekey_artifact']
             return pc(round(sum(v[f'rr_B{B}'] != 'killed' for v in ok) / len(ok), 4))
-        sm = pc(sum(r.get('opt_B2_masked', 0) for r in res) / sum(r['n_witnessed'] for r in res if 'opt_B2_masked' in r))
+        sm = pc(sum(r.get('opt_B2_masked', 0) for r in res) / sum(r['n_witnessed'] - r.get('opt_B2_artifact', 0) for r in res if 'opt_B2_masked' in r))
         rn = pc(sum(r.get('m2_N25_B2_killed', 0) for r in res) / sum(r['n_killable'] for r in res if 'm2_N25_B2_killed' in r))
         out.append(f"- Spider dev flat, {name}: {len(res)} queries, {len(muts)} witnessed; naive B1 hidden {hr(1)}, B2 {hr(2)}; smart B2 {sm}; random N25 B2 catch {rn}")
 out.append('')

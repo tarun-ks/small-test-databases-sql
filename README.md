@@ -49,8 +49,9 @@ We used Python 3.15.2, SQLite 3.54.1 and sqlglot 30.41.0 on macOS.
 ```
 
 This overwrites the files in `results/` and `paper/`. All runs use fixed seeds.
-A rerun from a clean copy with the versions above gave identical result files. The script uses all
-CPU cores. On an 18-core laptop the two BIRD runs take about 5 and 10 minutes,
+A rerun from a clean copy with the versions above gave the same results in every file;
+only the recorded run times (`seconds`) differ. The script uses all
+CPU cores. On an 18-core laptop the two BIRD runs take about 6 and 10 minutes,
 and every other step takes about a minute or less.
 
 To run one step, call its script directly, for example `python -B merge_study.py --train`.
@@ -79,11 +80,14 @@ All numbers in the text, with their 95% intervals, are in `paper/numbers.md`.
 | `rr_B{1,2,3}_masked` | Naive merge: witnesses dealt in turn into B databases. Number of mutants hidden by the merge. |
 | `rr_B*_artifact` | Mutants that only look hidden because of key renaming during the merge. They are not counted as hidden. |
 | `opt_B*_masked` | Smart placement: 60 steps of local search over which database each witness goes to. |
-| `rand_B*_masked_mean` | Mean over random placements of the witnesses. |
+| `opt_B*_artifact` | The same key-renaming misses for smart placement, counted with the same rule. |
+| `rand_B*_masked_mean` | Mean over 20 random placements of the witnesses, with the same rule. |
+| `rand_N*_B*_killed` | Unselected random: the first B databases of the same pool, chosen without looking at mutants. |
 | `m2_N{10,25,50}_B*_killed` | Random greedy: the B best of 2,000 random databases with at most N rows. Number of mutants caught. |
-| `m2_N*`, `cao_N*` in `raw_s1*.json` | One database of at most N rows: random greedy (`m2`) and the cancellation-aware optimiser (`cao`). |
+| `m2_N*`, `cao_N*`, `rand_N*` in `raw_s1*.json` | One database of at most N rows: random greedy (`m2`), the cancellation-aware optimiser (`cao`) and the unselected first database of the pool (`rand`). |
+| `fixtures` in `raw_realerr_*.json` | For each fixture, the wrong predictions it catches. `random25_unselected_B*` takes the first B pool databases. `random25_plus_matched_B2` adds to the best random database the random database, out of 2,000 with at most as many rows as the one-database naive merge (`naive_B1_rows`), that catches the most remaining mutants. |
 | `per_mut` | One record per mutant: operator, witness size, and the outcome of each fixture. |
-| `grouped_or_nonscalar`, `nonadditive_interaction`, `additive_cancellation` | The three causes of hiding: grouped output, non-additive interaction, and additive cancellation. |
+| `grouped_or_nonscalar`, `nonadditive_interaction`, `additive_cancellation` | The three causes of hiding: multi-value output (the answer is not a single number), non-additive interaction, and additive cancellation. |
 | `n_killable`, `n_witnessed` | Mutants that some generated database separates, and those with a witness of at most 6 rows per table. |
 | `s1_*` in `scaled_summary.json` | Summaries of the one-tiny-database study. |
 | `status` in `raw_realerr_*.json` | `wrong`, `error` (fails to run) or `possibly_correct` (no generated database separates it from gold). |
