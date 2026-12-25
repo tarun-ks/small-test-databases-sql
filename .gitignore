@@ -1,0 +1,6 @@
+data/
+.venv/
+__pycache__/
+*.pyc
+results/raw_quick.json
+.DS_Store

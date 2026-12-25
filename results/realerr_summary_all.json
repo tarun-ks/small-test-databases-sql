@@ -1,0 +1,173 @@
+{
+ "queries": 447,
+ "prediction_status": {
+  "possibly_correct": 730,
+  "wrong": 808,
+  "error": 74
+ },
+ "per_system": {
+  "dail_gpt4": {
+   "same_text_as_gold": 313,
+   "possibly_correct": 323,
+   "wrong": 194,
+   "error": 11
+  },
+  "graphix": {
+   "same_text_as_gold": 378,
+   "possibly_correct": 255,
+   "wrong": 198,
+   "error": 10
+  },
+  "din_sql": {
+   "same_text_as_gold": 360,
+   "possibly_correct": 235,
+   "wrong": 243,
+   "error": 3
+  },
+  "gpt4_few": {
+   "same_text_as_gold": 347,
+   "possibly_correct": 211,
+   "error": 45,
+   "wrong": 238
+  },
+  "gpt4_zero": {
+   "same_text_as_gold": 239,
+   "possibly_correct": 298,
+   "wrong": 294,
+   "error": 10
+  }
+ },
+ "wrong_distinct": 808,
+ "wrong_witness_rows": {
+  "median": 2,
+  "p90": 5,
+  "max": 18,
+  "hist": {
+   "0": 31,
+   "1": 142,
+   "2": 238,
+   "3": 175,
+   "4": 131,
+   "5": 40,
+   "6": 26,
+   "7": 19,
+   "10": 1,
+   "14": 1,
+   "15": 2,
+   "18": 2
+  }
+ },
+ "wrong_without_nulls": 737,
+ "queries_with_wrong": 248,
+ "queries_without_mutant_witness": 34,
+ "fixture_catch_rate_all_wrong": {
+  "separate": [
+   0.596,
+   0.526,
+   0.659
+  ],
+  "naive_B1": [
+   0.673,
+   0.61,
+   0.732
+  ],
+  "naive_B2": [
+   0.677,
+   0.609,
+   0.741
+  ],
+  "smart_B2": [
+   0.674,
+   0.612,
+   0.734
+  ],
+  "random25_B1": [
+   0.68,
+   0.618,
+   0.739
+  ],
+  "random25_B2": [
+   0.762,
+   0.712,
+   0.811
+  ],
+  "n": 808,
+  "n_scored": 715,
+  "queries_scored": 214
+ },
+ "fixture_catch_rate_wrong_without_nulls": {
+  "separate": [
+   0.625,
+   0.556,
+   0.691
+  ],
+  "naive_B1": [
+   0.717,
+   0.658,
+   0.774
+  ],
+  "naive_B2": [
+   0.721,
+   0.655,
+   0.78
+  ],
+  "smart_B2": [
+   0.718,
+   0.657,
+   0.776
+  ],
+  "random25_B1": [
+   0.711,
+   0.651,
+   0.773
+  ],
+  "random25_B2": [
+   0.794,
+   0.741,
+   0.844
+  ],
+  "n": 737,
+  "n_scored": 664,
+  "queries_scored": 214
+ },
+ "fixture_catch_rate_strict": {
+  "separate": [
+   0.613,
+   0.542,
+   0.677
+  ],
+  "naive_B1": [
+   0.706,
+   0.644,
+   0.766
+  ],
+  "naive_B2": [
+   0.711,
+   0.645,
+   0.774
+  ],
+  "smart_B2": [
+   0.708,
+   0.643,
+   0.771
+  ],
+  "random25_B1": [
+   0.703,
+   0.64,
+   0.765
+  ],
+  "random25_B2": [
+   0.79,
+   0.736,
+   0.843
+  ],
+  "n": 696,
+  "n_scored": 623,
+  "queries_scored": 214
+ },
+ "real_witness_merge_B1": {
+  "queries": 174,
+  "hidden": 36,
+  "of": 734
+ }
+}

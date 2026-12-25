@@ -1,0 +1,160 @@
+{
+ "queries": 1104,
+ "prediction_status": {
+  "wrong": 1317,
+  "error": 391,
+  "possibly_correct": 186
+ },
+ "per_system": {
+  "chatgpt": {
+   "wrong": 810,
+   "error": 153,
+   "possibly_correct": 81,
+   "same_text_as_gold": 25
+  },
+  "chatgpt_kg": {
+   "wrong": 649,
+   "possibly_correct": 155,
+   "error": 247,
+   "same_text_as_gold": 44
+  }
+ },
+ "wrong_distinct": 1317,
+ "wrong_witness_rows": {
+  "median": 2,
+  "p90": 4,
+  "max": 23,
+  "hist": {
+   "0": 96,
+   "1": 253,
+   "2": 423,
+   "3": 350,
+   "4": 124,
+   "5": 27,
+   "6": 12,
+   "7": 4,
+   "8": 6,
+   "9": 6,
+   "10": 2,
+   "11": 4,
+   "12": 2,
+   "13": 3,
+   "16": 1,
+   "21": 3,
+   "23": 1
+  }
+ },
+ "wrong_without_nulls": 1300,
+ "queries_with_wrong": 884,
+ "queries_without_mutant_witness": 0,
+ "fixture_catch_rate_all_wrong": {
+  "separate": [
+   0.725,
+   0.696,
+   0.752
+  ],
+  "naive_B1": [
+   0.82,
+   0.796,
+   0.843
+  ],
+  "naive_B2": [
+   0.828,
+   0.804,
+   0.851
+  ],
+  "smart_B2": [
+   0.822,
+   0.798,
+   0.846
+  ],
+  "random25_B1": [
+   0.818,
+   0.794,
+   0.842
+  ],
+  "random25_B2": [
+   0.862,
+   0.841,
+   0.883
+  ],
+  "n": 1317,
+  "n_scored": 1317,
+  "queries_scored": 884
+ },
+ "fixture_catch_rate_wrong_without_nulls": {
+  "separate": [
+   0.726,
+   0.698,
+   0.753
+  ],
+  "naive_B1": [
+   0.822,
+   0.797,
+   0.847
+  ],
+  "naive_B2": [
+   0.83,
+   0.806,
+   0.855
+  ],
+  "smart_B2": [
+   0.824,
+   0.799,
+   0.847
+  ],
+  "random25_B1": [
+   0.82,
+   0.795,
+   0.844
+  ],
+  "random25_B2": [
+   0.865,
+   0.842,
+   0.886
+  ],
+  "n": 1300,
+  "n_scored": 1300,
+  "queries_scored": 884
+ },
+ "fixture_catch_rate_strict": {
+  "separate": [
+   0.717,
+   0.688,
+   0.745
+  ],
+  "naive_B1": [
+   0.816,
+   0.789,
+   0.842
+  ],
+  "naive_B2": [
+   0.825,
+   0.798,
+   0.848
+  ],
+  "smart_B2": [
+   0.819,
+   0.793,
+   0.843
+  ],
+  "random25_B1": [
+   0.817,
+   0.79,
+   0.843
+  ],
+  "random25_B2": [
+   0.863,
+   0.841,
+   0.885
+  ],
+  "n": 1249,
+  "n_scored": 1249,
+  "queries_scored": 884
+ },
+ "real_witness_merge_B1": {
+  "queries": 433,
+  "hidden": 53,
+  "of": 866
+ }
+}

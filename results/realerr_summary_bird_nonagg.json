@@ -1,0 +1,156 @@
+{
+ "queries": 694,
+ "prediction_status": {
+  "wrong": 868,
+  "possibly_correct": 104,
+  "error": 186
+ },
+ "per_system": {
+  "chatgpt": {
+   "wrong": 525,
+   "error": 85,
+   "possibly_correct": 47,
+   "same_text_as_gold": 23
+  },
+  "chatgpt_kg": {
+   "wrong": 460,
+   "possibly_correct": 80,
+   "error": 108,
+   "same_text_as_gold": 40
+  }
+ },
+ "wrong_distinct": 868,
+ "wrong_witness_rows": {
+  "median": 2,
+  "p90": 4,
+  "max": 22,
+  "hist": {
+   "0": 42,
+   "1": 127,
+   "2": 298,
+   "3": 251,
+   "4": 95,
+   "5": 21,
+   "6": 16,
+   "7": 8,
+   "8": 1,
+   "16": 3,
+   "17": 4,
+   "20": 1,
+   "22": 1
+  }
+ },
+ "wrong_without_nulls": 860,
+ "queries_with_wrong": 579,
+ "queries_without_mutant_witness": 0,
+ "fixture_catch_rate_all_wrong": {
+  "separate": [
+   0.662,
+   0.627,
+   0.697
+  ],
+  "naive_B1": [
+   0.786,
+   0.752,
+   0.817
+  ],
+  "naive_B2": [
+   0.802,
+   0.771,
+   0.833
+  ],
+  "smart_B2": [
+   0.789,
+   0.757,
+   0.82
+  ],
+  "random25_B1": [
+   0.786,
+   0.752,
+   0.816
+  ],
+  "random25_B2": [
+   0.828,
+   0.798,
+   0.857
+  ],
+  "n": 868,
+  "n_scored": 868,
+  "queries_scored": 579
+ },
+ "fixture_catch_rate_wrong_without_nulls": {
+  "separate": [
+   0.662,
+   0.626,
+   0.697
+  ],
+  "naive_B1": [
+   0.785,
+   0.752,
+   0.816
+  ],
+  "naive_B2": [
+   0.801,
+   0.769,
+   0.833
+  ],
+  "smart_B2": [
+   0.788,
+   0.756,
+   0.82
+  ],
+  "random25_B1": [
+   0.788,
+   0.756,
+   0.818
+  ],
+  "random25_B2": [
+   0.829,
+   0.798,
+   0.857
+  ],
+  "n": 860,
+  "n_scored": 860,
+  "queries_scored": 579
+ },
+ "fixture_catch_rate_strict": {
+  "separate": [
+   0.652,
+   0.616,
+   0.689
+  ],
+  "naive_B1": [
+   0.78,
+   0.746,
+   0.813
+  ],
+  "naive_B2": [
+   0.796,
+   0.766,
+   0.827
+  ],
+  "smart_B2": [
+   0.783,
+   0.748,
+   0.816
+  ],
+  "random25_B1": [
+   0.782,
+   0.749,
+   0.815
+  ],
+  "random25_B2": [
+   0.824,
+   0.794,
+   0.854
+  ],
+  "n": 830,
+  "n_scored": 830,
+  "queries_scored": 579
+ },
+ "real_witness_merge_B1": {
+  "queries": 289,
+  "hidden": 17,
+  "of": 578
+ }
+}
